@@ -864,12 +864,12 @@ previously downloaded CI artifact. It verifies that every anchored case still ha
 sequence and that its current full chain is intact. The snapshot must be retained outside the database; a new
 snapshot made from the restored database cannot prove its history.
 
-### Sociotechnical Design & Limitations
+### Why Humans Stay in the Loop & Current Limits
 
-TradeOS deliberately separates **probabilistic language understanding** (LLM intent extraction) from **deterministic policy evaluation** and **human financial accountability**. In cross-border e-commerce returns, full AI autonomy introduces asymmetric failure costs—misread safety complaints, fraudulent refund approvals, or unverified payment states directly impact merchant solvency and consumer safety.
+TradeOS splits **reading messy messages** (AI) from **checking refund rules** (deterministic code) and **moving money** (human approval). For small merchants handling cross-border returns, letting an AI issue refunds on its own is too risky—a misread safety issue or false approval costs real money and trust.
 
-- **Governance boundary:** AI cannot trigger refunds or bypass safety holds; financial execution requires deterministic policy eligibility plus an explicit merchant approval (or an explicit merchant-configured policy) anchored on a hash-chained audit trail.
-- **Deployment limitations:** This MVP runs on PayPal Sandbox without multi-tenant authentication or role-based access control. In production SME adoption, key challenges include calibrating merchant trust (avoiding rubber-stamping of AI recommendations), handling carrier/dispute evidence outside PayPal APIs, and cross-jurisdictional consumer protection rules.
+- **Control boundary:** The AI cannot trigger a refund or clear a safety hold; every payout still needs deterministic policy eligibility and merchant approval, logged in a hash-chained audit trail.
+- **Current limits:** This MVP runs on PayPal Sandbox without multi-tenant user accounts or role permissions. Turning it into a live merchant tool would also require handling carrier/dispute evidence outside PayPal and adapting to local consumer protection rules.
 
 ## Scope
 
