@@ -866,7 +866,7 @@ snapshot made from the restored database cannot prove its history.
 
 ### Why Humans Stay in the Loop & Current Limits
 
-TradeOS splits **reading messy messages** (AI) from **checking refund rules** (deterministic code) and **moving money** (human approval). For small merchants handling cross-border returns, letting an AI issue refunds on its own is too risky—a misread safety issue or false approval costs real money and trust.
+TradeOS splits **reading messy messages** (AI) from **checking refund rules** (deterministic code) and **moving money** (human approval). For small merchants handling cross-border returns, letting an AI issue refunds on its own is too risky, since a misread safety issue or false approval costs real money and trust.
 
 - **Control boundary:** The AI cannot trigger a refund or clear a safety hold; every payout still needs deterministic policy eligibility and merchant approval, logged in a hash-chained audit trail.
 - **Current limits:** This MVP runs on PayPal Sandbox without multi-tenant user accounts or role permissions. Turning it into a live merchant tool would also require handling carrier/dispute evidence outside PayPal and adapting to local consumer protection rules.
