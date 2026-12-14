@@ -6,7 +6,7 @@
 >
 > Governed returns for small cross-border physical-goods merchants. Use AI where language is ambiguous. Use code where money is at stake.
 
-**Live demo:** https://tradeos-s33z.onrender.com (PayPal Sandbox; no real money) · **Video:** _YouTube URL TBD (placeholder — do not treat as a published video)_
+**Live demo:** https://tradeos-s33z.onrender.com (PayPal Sandbox; no real money)
 
 ![TradeOS on the live PayPal Sandbox, about 23 seconds: the inbox fills, a customer message about a burned foot is held for safety review with 0 refunds, an AI agent's honest request waits for a person, the merchant approves, PayPal confirms a Sandbox refund, and the inbox still shows 0 refunds approved by an AI agent](docs/img/demo.gif)
 
@@ -863,6 +863,13 @@ After a restore, run `python scripts/check_audit_anchor.py /var/data/tradeos.db 
 previously downloaded CI artifact. It verifies that every anchored case still has the same head at the recorded
 sequence and that its current full chain is intact. The snapshot must be retained outside the database; a new
 snapshot made from the restored database cannot prove its history.
+
+### Sociotechnical Design & Limitations
+
+TradeOS deliberately separates **probabilistic language understanding** (LLM intent extraction) from **deterministic policy evaluation** and **human financial accountability**. In cross-border e-commerce returns, full AI autonomy introduces asymmetric failure costs—misread safety complaints, fraudulent refund approvals, or unverified payment states directly impact merchant solvency and consumer safety.
+
+- **Governance boundary:** AI cannot trigger refunds or bypass safety holds; financial execution requires deterministic policy eligibility plus an explicit merchant approval (or an explicit merchant-configured policy) anchored on a hash-chained audit trail.
+- **Deployment limitations:** This MVP runs on PayPal Sandbox without multi-tenant authentication or role-based access control. In production SME adoption, key challenges include calibrating merchant trust (avoiding rubber-stamping of AI recommendations), handling carrier/dispute evidence outside PayPal APIs, and cross-jurisdictional consumer protection rules.
 
 ## Scope
 
