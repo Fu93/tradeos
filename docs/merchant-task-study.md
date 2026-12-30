@@ -1,6 +1,6 @@
 # Merchant task study: measure value without inventing a saving
 
-The [case economics](../README.md#case-economics) box is an illustrative model. This protocol is for collecting a
+The [case economics](REFERENCE.md#case-economics) box is an illustrative model. This protocol is for collecting a
 small, clearly labelled usability result before claiming that TradeOS saves merchants time. It contains **no results**.
 
 ## Participants and materials
