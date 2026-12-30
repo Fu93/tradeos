@@ -1,16 +1,16 @@
 # TradeOS
 
-A returns desk for small cross-border merchants. Customers and buying agents can request a refund or size exchange. In the default workflow, the merchant decides whether to approve it.
+TradeOS helps cross-border merchants handle refunds and size exchanges. It puts the customer’s message, order details and policy checks in one inbox so the merchant can review each request before approving it.
 
 [Try the PayPal Sandbox demo](https://tradeos-s33z.onrender.com) · [Read the case study](docs/ENGINEERING_DECISIONS.md) · [Technical reference](docs/REFERENCE.md) · [CI](https://github.com/Fu93/tradeos/actions/workflows/ci.yml)
 
-![Recorded Sandbox walkthrough showing a safety hold and a merchant approval](docs/img/demo.gif)
+![TradeOS routes an injury report to safety review and a separate refund request to the merchant](docs/img/demo.gif)
 
-*Scripted browser walkthrough recorded on 25 October 2026. The script plays both the requesting agent and the approving merchant. The PayPal calls use Sandbox funds.*
+*Scripted walkthrough of a safety hold and a merchant-approved refund using PayPal Sandbox funds.*
 
 ## At a glance
 
-A message such as “The shoes are too tight” could lead to a refund, an exchange or a follow-up question. The order record supplies the amount. If the customer reports an injury, a person reviews the case before a supplier task or refund can start.
+“The shoes are too tight” explains the problem. The customer might want another size or a refund. TradeOS reads the reason and requested action separately, looks up the refundable amount on the order and routes injury reports to a person for review.
 
 ### Architecture
 
@@ -25,27 +25,33 @@ flowchart TD
     G --> H[Reconcile provider status]
 ```
 
-### What is proven, and how strongly
+### Message extraction
 
-On **52 author-labelled multilingual messages**, one recorded model run produced these results. The baseline uses English keyword rules.
+I wrote and labelled [52 multilingual messages](docs/eval/dataset.json) to compare the model with English keyword rules. In [one recorded run](docs/eval/results.json), the model matched all three fields on **41 messages**, compared with **17** for the rules.
 
-| Measure | Model | Keywords |
+| Field | Model | Keywords |
 |---|---:|---:|
 | Intent | 49/52 (94.2%) | 17/52 |
 | Reason | 45/52 | 23/52 |
 | Requested action | 48/52 | 17/52 |
 | All three fields correct | 41/52 (78.8%) | 17/52 (32.7%) |
-| Same request eligibility as the label, all other checks passing | 52/52 | 27/52 |
 
-**94.2% measures intent alone.** The [saved predictions](docs/eval/results.json) contain no independent blind test of final actions. On a separate [authored safety set](docs/eval/safety_ai_dataset.jsonl), the combined gate missed 1/83 risk cases and flagged 10/82 ordinary messages. The [100 CPSC reports](docs/eval/cpsc_real_text.md) test missed escalations only.
+<details>
+<summary>Policy checks and safety review</summary>
+
+With all other order checks set to pass, the [request eligibility check](docs/eval/results.md) agreed with the labels on 52/52 model outputs and 27/52 keyword outputs. The [workflow tests](tests/test_replay_evidence.py) separately check what happens after approval, expiry or a safety hold.
+
+On a separate [author-labelled safety set](docs/eval/safety_ai_dataset.jsonl), the rules and optional classifier together flagged 82 of 83 risk cases and 10 of 82 ordinary messages. The [100 CPSC incident reports](docs/eval/cpsc_real_text.md) provide a second check on missed escalations.
+
+</details>
 
 ### Built during the hackathon
 
-Hao En Fu built this solo PayPal AI Hackathon project with AI coding assistance. The [implementation history](docs/REFERENCE.md#built-during-the-hackathon) covers the merchant inbox, safety rules, agent permissions and refund checks. [Engineering decisions](docs/ENGINEERING_DECISIONS.md) links each trade-off to code and tests.
+I built TradeOS solo for the PayPal AI Hackathon using AI coding tools. The [implementation history](docs/REFERENCE.md#built-during-the-hackathon) covers the merchant inbox, agent permissions, safety rules and refund checks.
 
 ## Run locally
 
-From the repository root in a Python 3.12 virtual environment, run the offline checks before starting the mock server.
+Use a Python 3.12 virtual environment and leave provider keys unset. The following commands replay the recorded examples and start the app with a mock payment client.
 
 ```sh
 python -m pip install -r requirements-dev.lock
@@ -54,14 +60,10 @@ python -m pytest -q tests/test_replay_evidence.py
 PAYPAL_MOCK=1 python -m uvicorn app.main:app
 ```
 
-Open [localhost](http://localhost:8000), approve Case A and compare the expired return in Case B. Leave provider keys unset for this exercise.
+Open [localhost](http://localhost:8000), approve Case A and compare the expired return in Case B. The default setup uses merchant approval and rule-based safety checks. [Automatic approval](docs/REFERENCE.md#autonomy-who-approves-a-case) and the secondary AI safety classifier are opt-in.
 
 ### Documentation index
 
 - [Safety gate](docs/safety-gate.md) · [Partial refunds](docs/partial-refunds.md) · [Read-only disputes](docs/disputes-readonly.md)
 - [Sandbox verification](docs/sandbox-verification.md) · [Impact evidence](docs/impact-proof.md) · [Demo script](docs/demo-video-script.md)
 - [Configuration](docs/REFERENCE.md#environment-variables) · [Submission record and deployment](docs/REFERENCE.md) · [MIT licence](LICENSE)
-
-## Scope
-
-The local mock checks software behaviour. Sandbox exercises provider APIs with test funds. Neither measures live settlement, customer outcomes or merchant time saved. The optional [policy-based automatic approval mode](docs/REFERENCE.md#autonomy-who-approves-a-case) and secondary AI safety classifier are off by default.

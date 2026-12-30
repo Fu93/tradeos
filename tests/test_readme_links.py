@@ -17,7 +17,7 @@ def test_relative_links_resolve(path):
 
 
 def test_overview_sections_present():
-    for h in ("## At a glance", "### Architecture", "### What is proven, and how strongly", "### Built during the hackathon",
+    for h in ("## At a glance", "### Architecture", "### Message extraction", "### Built during the hackathon",
               "### Documentation index"):
         assert h in README, h
     assert "```mermaid" in README and "Refund API" in README.split("```mermaid")[1].split("```")[0]
@@ -31,5 +31,5 @@ def test_every_doc_is_indexed():
 
 
 def test_scope_does_not_contradict_partial_refunds():
-    scope = README.split("## Scope")[1]
-    assert "autonomous financial decisions, partial refunds" not in scope
+    assert "autonomous financial decisions, partial refunds" not in README
+    assert "PAYPAL_MOCK=1" in README and "PayPal Sandbox" in README
