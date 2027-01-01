@@ -35,7 +35,7 @@
 <section class="controls">
   <div>
     <h1>Merchant operations</h1>
-    <p class="muted">Customer speaks naturally → AI reads the language → Python rules decide eligibility → a human approves, or the merchant's policy does when autonomy is on → PayPal moves the money.</p>
+    <p class="muted">Customer message → AI extraction → policy checks → merchant approval → PayPal refund.</p>
     <p class="muted small">Autonomy {% if settings.auto_enabled %}<strong>ON</strong> — a policy-eligible refund up to ${{ settings.auto_refund_max_amount }} {{ settings.currency }} is approved by the merchant's own policy, with no human. Recorded on the audit chain as <code>approval_source: auto</code>.{% else %}<strong>OFF</strong> — every refund needs a person to approve it.{% endif %}</p>
   </div>
   <div class="buttons">
