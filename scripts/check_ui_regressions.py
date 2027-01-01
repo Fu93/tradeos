@@ -108,7 +108,14 @@ def check(base: str, chromium: str | None = None) -> None:
             assert all(c["display"] == "inline-flex" and c["padding"] == "0px"
                        and c["dot"] == "8px" and c["dotHeight"] == "8px"
                        and c["dotColor"] != "rgba(0, 0, 0, 0)" for c in rendered), rendered
-            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            layout = page.evaluate("""() => ({
+              viewport: innerWidth, document: document.documentElement.scrollWidth,
+              nav: [...document.querySelectorAll('.mainnav a')].map(a => ({
+                label: a.textContent, right: a.getBoundingClientRect().right,
+              })),
+            })""")
+            assert layout["document"] <= layout["viewport"], layout
+            assert all(a["right"] <= layout["viewport"] for a in layout["nav"]), layout
             print(f"Inbox {width}px: {len(rendered)} status markers render with dots.")
         assert not page_errors, page_errors
         browser.close()

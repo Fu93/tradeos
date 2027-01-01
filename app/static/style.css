@@ -312,7 +312,9 @@ form.inline { display: inline-block; margin-left: 6px; }
   .btn.small { font-size: 13.5px; }
   .chip-btn { padding: 8px 16px; }
   .tab { display: inline-flex; align-items: center; padding: 6px 12px; }
-  .mainnav { gap: 6px; } .mainnav a { display: inline-flex; align-items: center; padding: 0 10px; }
+  .mainnav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; min-width: 0; }
+  .mainnav a { display: inline-flex; align-items: center; justify-content: center; min-width: 0;
+    padding: 0 2px; text-align: center; overflow-wrap: anywhere; }
   .footer a { display: inline-flex; align-items: center; padding: 0 10px; }
   .toggle { display: flex; align-items: center; gap: 8px; min-height: 44px; }
   .toggle input[type="checkbox"] { width: 24px; height: 24px; flex: none; margin: 0; }
