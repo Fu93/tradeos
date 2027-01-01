@@ -132,7 +132,7 @@
           {% if ai.assist %}<span class="muted">· {{ ai.assist.language }}</span>{% endif %}</p>
         {% for e in timeline %}{% if e.stage == "policy" and e.detail and e.detail.checks %}
         <ul class="checks decision-checks">
-          {% for ck in e.detail.checks %}<li class="{{ 'pass' if ck.passed else 'fail' }}">{{ '✓' if ck.passed else '✗' }} {{ ck.detail }}</li>{% endfor %}
+          {% for ck in e.detail.checks %}<li class="{{ 'pass' if ck.passed else 'fail' }}">{{ '✓' if ck.passed else '✗' }} {{ ck.name | replace('_', ' ') }}</li>{% endfor %}
         </ul>
         {% endif %}{% endfor %}
       </div>
