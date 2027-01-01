@@ -19,21 +19,21 @@
       <span class="tagline">PayPal moves the money. TradeOS moves the work.</span>
     </div>
     <nav class="mainnav" aria-label="Pages"><a href="/inbox">Inbox</a><a href="/">Cases</a><a href="/queue">Queue</a><a href="/disputes">Disputes</a></nav>
-    <div class="badges">
+    <p class="status-line" aria-label="System status">
       {% if paypal_mode == "sandbox" %}
-        <span class="badge ok" title="{{ settings.paypal_base_url }}">PayPal: Sandbox (live API)</span>
+        <span class="status-item ok" title="{{ settings.paypal_base_url }}">PayPal: Sandbox (live API)</span>
       {% elif paypal_mode == "mock" %}
-        <span class="badge bad">PayPal: MOCK mode — IDs are fake</span>
+        <span class="status-item bad">PayPal: MOCK mode — IDs are fake</span>
       {% else %}
-        <span class="badge bad">PayPal: not configured — set PAYPAL_CLIENT_ID / PAYPAL_CLIENT_SECRET</span>
+        <span class="status-item bad">PayPal: not configured — set PAYPAL_CLIENT_ID / PAYPAL_CLIENT_SECRET</span>
       {% endif %}
-      <span class="badge neutral">Intent extractor: {{ extractor }}</span>
-      <span class="badge {{ 'ok' if settings.llm_configured else 'warn' }}">LLM: {{ 'Live' if settings.llm_configured else 'Fallback' }}</span>
-      <span class="badge {{ 'ok' if webhook_configured|default(false) else 'warn' }}">Webhook: {{ 'configured' if webhook_configured|default(false) else 'not configured' }}</span>
+      <span class="status-item">Intent extractor: {{ extractor }}</span>
+      <span class="status-item {{ 'ok' if settings.llm_configured else 'warn' }}">LLM: {{ 'Live' if settings.llm_configured else 'Fallback' }}</span>
+      <span class="status-item {{ 'ok' if webhook_configured|default(false) else 'warn' }}">Webhook: {{ 'configured' if webhook_configured|default(false) else 'not configured' }}</span>
       {% if settings.db_path.startswith('/tmp') %}
-        <span class="badge warn" title="SQLite lives in /tmp on this server and is wiped on restart or redeploy. Audit trails do not survive a deploy.">Persistence: ephemeral</span>
+        <span class="status-item warn" title="SQLite lives in /tmp on this server and is wiped on restart or redeploy. Audit trails do not survive a deploy.">Persistence: ephemeral</span>
       {% endif %}
-    </div>
+    </p>
   </header>
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
   <footer class="footer">
