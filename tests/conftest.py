@@ -43,3 +43,9 @@ def workflow(settings, paypal):
     wf = Workflow(db, settings, KeywordIntentExtractor(), paypal=paypal)
     wf.seed_demo()
     return wf
+
+
+def pytest_terminal_summary(terminalreporter, exitstatus, config):
+    # Temporary diagnostic: surface failing test names as GitHub annotations.
+    for report in terminalreporter.stats.get("failed", []) + terminalreporter.stats.get("error", []):
+        print(f"::error title=pytest failure::{report.nodeid}")
