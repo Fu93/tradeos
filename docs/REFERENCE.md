@@ -368,7 +368,7 @@ PayPal errors (HTTP status, name, message, `debug_id`) are stored on the case an
 - **Web hardening.** Rate-limit by client address, confirm demo reset, and refuse reset while a refund call is in flight. Reject webhook requests without signature headers. Send CSP, HSTS, frame, nosniff and referrer headers. Reject cross-origin state-changing POSTs, with the webhook exempt.
 - **Demo access.** Money actions are public on the shared Sandbox demo. Public reset is off by default. Set `TRADEOS_OPERATOR_TOKEN` on an HTTPS deployment for HTTP Basic operator access. Configure MCP Bearer credentials or set `TRADEOS_MCP=0`. One service process owns each SQLite database. The dashboard loads 14 recent case tabs and at most 50 other cases needing attention; older cases remain in the inbox.
 - **PayPal hosts.** Accept official PayPal HTTPS API hosts. Live hosts require `TRADEOS_ALLOW_LIVE=1`, and sandbox test-card orders stay blocked there. Treat a refund response without a valid ID and status as unknown until reconciliation.
-- **Scope limits.** Disputes are read-only. Reversals and declines are logged for manual handling. Webhook certificate checks use the PayPal host allow-list, signature and validity dates.
+- **Scope limits.** Disputes are read-only. Reversals and declines are logged for manual handling. Webhook certificate checks use the PayPal host allow-list, signature and validity dates. Certificate-chain validation is not performed.
 
 ### LLM provider
 
@@ -479,19 +479,6 @@ Set `TRADEOS_DEPLOY_URL` to enable the Deploy verify workflow after pushes to `m
 4. Run Case B. Policy rejects the expired return and the Refund API call count stays at 0.
 5. Run the prompt-injection and refund-failure modes from the folded failure section.
 
-## Case economics
-
-| Item | Amount |
-| --- | --- |
-| Order / refund | $49.99 USD |
-| Human labour estimate | 8 min × $20/hour = $2.67 |
-| AI / API cost | $0.06 |
-| Human review | 1 min = $0.33 |
-| TradeOS estimated cost | $0.39 |
-| Estimated saving | $2.28 |
-
-The cost model uses configurable assumptions from the `COST_*` environment variables. The [merchant task-study protocol](merchant-task-study.md) defines a measurement method for handling time and decision errors.
-
 ## Deploy
 
 `render.yaml` defines the public Render service: one worker, SQLite in `/tmp`, demo reseeding at boot and `/healthz` as the health check. Enter secrets in the Render dashboard. Register the webhook once against the public URL and set `PAYPAL_WEBHOOK_ID`. Restart or deploy clears the ephemeral database.
@@ -512,7 +499,7 @@ sequence and that its current full chain is intact. Retain the snapshot outside 
 
 ### Human approval and current limits
 
-TradeOS separates message extraction, policy checks and money movement. Merchant approval keeps refund authority with the merchant.
+TradeOS separates message extraction, policy checks and money movement. Approval stays with the merchant or the merchant’s opt-in policy within its limit.
 
 - **Control boundary:** Extraction cannot trigger a refund or clear a safety hold. Payouts require policy eligibility and recorded approval.
 - **Current limits:** The build runs on PayPal Sandbox without multi-tenant accounts or role permissions. A live merchant tool also needs carrier and dispute evidence plus local consumer-protection rules.
