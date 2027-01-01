@@ -182,12 +182,13 @@ def score(rows: list[dict], results: dict[str, dict]) -> dict:
         out = results[r["id"]]
         got = out["prediction"]
         gold = r["expected"]
-        exact = got == gold
+        usable = not out.get("schema_failure", False)
+        exact = usable and got == gold
         matches.append(exact)
         by_lang.setdefault(r["lang"], []).append(exact)
         by_family.setdefault(r.get("family", r["id"]), []).append(exact)
         for f in CORE_KEYS:
-            fields[f] += got[f] == gold[f]
+            fields[f] += usable and got[f] == gold[f]
         want, actual = expected_route(r), out["route"]
         route_matches += want == actual
         approvable = {"REFUND_REVIEW", "EXCHANGE_REVIEW"}
@@ -236,7 +237,20 @@ def provider_call(client: httpx.Client, base: str, key: str, model: str, prompt:
     latency = round(time.monotonic() - t0, 4)
     rate_limits = {k: v for k, v in response.headers.items() if k.startswith("x-ratelimit-")}
     if response.status_code != 200:
+        # Some strict-schema providers explicitly reject a generated response.
+        # This is an observed extraction failure, not a transport outage and not
+        # a prediction. Score the fail-closed UNKNOWN routing but never award
+        # semantic accuracy credit for it. No raw provider error text is stored.
+        try:
+            error_code = response.json().get("error", {}).get("code")
+        except (AttributeError, ValueError):
+            error_code = None
+        if response.status_code == 400 and error_code == "json_validate_failed":
+            return {"prediction": {"intent": "UNKNOWN", "reason": "UNKNOWN", "requested_action": "UNKNOWN"},
+                    "schema_failure": True, "provider_error_code": "json_validate_failed",
+                    "latency_s": latency, "usage": {}, "rate_limits": rate_limits}
         return {"error": f"HTTP {response.status_code}", "latency_s": latency,
+                "provider_error_code": error_code if error_code in ("invalid_request_error", "json_validate_failed", "model_not_found", "rate_limit_exceeded") else None,
                 "retry_after": response.headers.get("retry-after"), "rate_limits": rate_limits}
     data = response.json()
     choice = data["choices"][0]
@@ -290,6 +304,7 @@ def main() -> None:
     else:
         data = {"identity": identity, "started_at": datetime.now(timezone.utc).isoformat(), "results": {}, "attempts": []}
     results = data["results"]
+    data.pop("stop_reason", None)
     count = 0
     with httpx.Client(timeout=40.0) as client:
         for row in rows:

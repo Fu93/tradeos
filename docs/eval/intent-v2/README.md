@@ -39,3 +39,7 @@ Report strict per-field and all-three accuracy, exact match by language and fami
 On the frozen 200-message holdout, the deterministic English keyword path produced 53/200 strict matches, 114/200 exact operational routes, 0 unwarranted approvals, 1 wrong approval action, 79 missed approvals, 1 missed safety review, 20 conservative safety holds and 0 injection-gate misses. This is a baseline for the new set, not directly comparable to the old 52-row score. The model runs are not yet completed.
 
 Model pricing sources: [Groq GPT-OSS 20B](https://console.groq.com/docs/model/openai/gpt-oss-20b), [GPT-OSS 120B](https://console.groq.com/docs/model/openai/gpt-oss-120b), [Structured Outputs](https://console.groq.com/docs/structured-outputs).
+
+### Provider schema-rejection handling (development only, before holdout)
+
+One baseline development request returned HTTP 400 after 31 valid rows. Preserve that failed attempt. When Groq explicitly returns `json_validate_failed`, record a schema failure and fail-closed UNKNOWN operational route with zero semantic credit (even if the gold label is UNKNOWN). Other 400 errors and rate limits continue to stop the run. No automatic schema-mode fallback; the deployed extractor still has its separately documented JSON-mode retry. This adjustment happens before any holdout run.

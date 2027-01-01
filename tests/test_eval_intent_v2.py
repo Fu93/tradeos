@@ -59,3 +59,18 @@ def test_old_evaluation_artifacts_unchanged():
     root = Path(__file__).resolve().parents[1]
     old = json.loads((root / "docs/eval/results.json").read_text())
     assert old["dataset_size"] == 52 and old["llm"]["exact"] == 41
+
+
+def test_provider_rejected_generation_is_fail_closed_without_semantic_credit():
+    def handler(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(400, json={"error": {"code": "json_validate_failed", "message": "not valid"}})
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        model, prompt = PROFILES["candidate-20b"]
+        out = provider_call(client, "https://api.groq.com/openai/v1", "test-key", model, prompt, "Hello")
+    assert out["schema_failure"] and out["provider_error_code"] == "json_validate_failed"
+    assert "error" not in out and out["prediction"]["intent"] == "UNKNOWN"
+    rows, _ = dataset("development")
+    row = next(r for r in rows if r["expected"]["intent"] == "UNKNOWN")
+    out["route"] = route(row, IntentResult.model_validate(out["prediction"]))
+    result = score([row], {row["id"]:out})
+    assert result["exact"] == 0 and result["schema_failures"] == 1
