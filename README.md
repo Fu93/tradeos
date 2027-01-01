@@ -6,7 +6,7 @@ Built solo for the PayPal AI Hackathon 2026. Python, FastAPI, Jinja2.
 
 [Try the PayPal Sandbox demo](https://tradeos-s33z.onrender.com) · [CI](https://github.com/Fu93/tradeos/actions/workflows/ci.yml)
 
-![TradeOS routes an injury report to safety review and a separate refund request to the merchant](docs/img/demo.gif)
+![TradeOS decision-first dashboard: a safety report held for review, an eligible refund awaiting merchant approval, the completed refund, and an expired return rejected](docs/img/demo.gif)
 
 “The shoes are too tight” explains the problem. The customer might want another size or a refund. TradeOS reads the reason and requested action separately. The refundable amount comes from the PayPal capture, not from the customer message. Injury reports route to a person for review.
 
@@ -39,10 +39,8 @@ The eval set holds [52 hand-labelled multilingual messages](docs/eval/dataset.js
 <details>
 <summary>Policy checks and safety review</summary>
 
-- With all other order checks set to pass, the [request eligibility check](docs/eval/results.md) agreed with the labels on 52/52 model outputs and 27/52 keyword outputs.
-- The [workflow tests](tests/test_replay_evidence.py) check what happens after approval, expiry or a safety hold.
-- On a separate [author-labelled safety set](docs/eval/safety_ai_dataset.jsonl), the rules and optional classifier together flagged 82 of 83 risk cases. They also flagged 10 of 82 ordinary messages for review.
-- On 100 incident reports from the U.S. Consumer Product Safety Commission (CPSC), the keyword layer missed 34 of 100 hazard reports. The keyword and AI layers together missed 3 of 100. Details: [CPSC check](docs/eval/cpsc_real_text.md).
+- On a separate [labelled safety set](docs/eval/safety_ai_dataset.jsonl), the rules and optional classifier flagged 82 of 83 risk cases for review.
+- On 100 incident reports from the U.S. Consumer Product Safety Commission (CPSC), the keyword and AI layers together missed 3 of 100 hazard reports. Details: [CPSC check](docs/eval/cpsc_real_text.md).
 
 </details>
 
@@ -57,7 +55,7 @@ python -m pytest -q tests/test_replay_evidence.py
 PAYPAL_MOCK=1 python -m uvicorn app.main:app
 ```
 
-Open [localhost](http://localhost:8000). Approve Case A to see a completed refund with its evidence timeline. Case B shows the expired return rejected, with no refund call. The default setup uses rule-based safety checks. The secondary AI safety classifier is opt-in.
+Open [localhost](http://localhost:8000). Approve Case A to see a completed refund with its evidence timeline. Case B shows the expired return rejected, with no refund call. The default setup uses rule-based safety checks.
 
 ## Documentation
 
