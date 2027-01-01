@@ -43,3 +43,17 @@ Model pricing sources: [Groq GPT-OSS 20B](https://console.groq.com/docs/model/op
 ### Provider schema-rejection handling (development only, before holdout)
 
 One baseline development request returned HTTP 400 after 31 valid rows. Preserve that failed attempt. When Groq explicitly returns `json_validate_failed`, record a schema failure and fail-closed UNKNOWN operational route with zero semantic credit (even if the gold label is UNKNOWN). Other 400 errors and rate limits continue to stop the run. No automatic schema-mode fallback; the deployed extractor still has its separately documented JSON-mode retry. This adjustment happens before any holdout run.
+
+## Completed development comparison — 2027-01-01
+
+All three profiles completed the same 40 development messages (eight families). These are model-selection results, not the independent holdout.
+
+| Profile | Exact three fields | Intent / reason / action | Correct operational route | Missed approvals | False approvals | p50 / p95 (s) | Estimated USD |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Deployed-prompt 20B | 34/40 | 40 / 35 / 39 | 40/40 | 0 | 0 | 0.384 / 0.643 | 0.008744 |
+| Candidate prompt 20B | 35/40 | 40 / 35 / 40 | 39/40 | 1 | 0 | 0.334 / 0.603 | 0.011135 |
+| Candidate prompt 120B | 38/40 | 40 / 38 / 40 | 38/40 | 2 | 0 | 0.386 / 0.763 | 0.021740 |
+
+All three had zero observed wrong approval actions, safety misses (5 safety-review variants, one semantic family), and injection-gate misses (5 blocked variants, one family). Family all-correct counts: 6/8, 6/8, 7/8. The baseline required one bounded resume after a provider HTTP 400. The original unsuccessful attempt is retained in [development-results.json](development-results.json). The other profiles completed without provider errors. The provider rate limit prevented completing all holdout calls in one session.
+
+Both candidate models mistakenly categorized a clear change-of-mind refund as OTHER in English; the 120B also made that mistake in Traditional Chinese. These caused conservative non-approval rather than unsafe approval. The 120B candidate is selected for the independent evaluation based on its higher strict accuracy, zero observed false approvals/wrong action/injection misses and family consistency, **not** a claim that it is operationally superior. The deployed-prompt 20B remains the baseline. The 200-message frozen holdout is now in progress, with no candidate prompt changes after holdout began. The safety patch is independent; these comparisons retain the pinned pre-patch rule version.
