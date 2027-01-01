@@ -1,0 +1,63 @@
+{% set exchange = current.decision == "EXCHANGE_ELIGIBLE" %}
+{% set checks = current.policy.checks if current.policy and current.policy.checks else [] %}
+{% set passed = checks | selectattr('passed') | list | length %}
+<header class="decision-heading">
+  <p class="decision-label">{{ 'Exchange request' if exchange else 'Return request' }} · {{ current.label }}</p>
+  <span class="approval-state"><span class="chip warn">Awaiting approval</span></span>
+  <h2 id="pending-title">{% if exchange %}Approve replacement{% elif ai and ai.intent.reason == "NOT_AS_DESCRIBED" %}Refund for item not as described{% else %}Review refund request{% endif %}</h2>
+  <p class="muted small">{{ current.customer_name }} <span class="case-reference">· {{ current.id }} · <a href="#evidence">View payment evidence</a></span></p>
+</header>
+<div class="decision-layout" aria-label="Decision summary">
+  <div class="decision-request">
+    <h3>Customer message</h3>
+    {% if ai %}
+      <blockquote class="decision-quote">{{ ai.message }}</blockquote>
+      <p class="decision-intent small"><span class="muted">AI interpretation:</span>
+        <strong>{{ ai.intent.requested_action | replace('_', ' ') | title }}</strong>
+        <span>{{ ai.intent.reason | replace('_', ' ') | lower | capitalize }}</span>
+        {% if ai.assist %}<span class="muted">{{ ai.assist.language }}</span>{% endif %}</p>
+      {% if ai.injection %}<p class="inject small">Instruction-like text detected; review the original message.</p>{% endif %}
+    {% else %}
+      <p class="muted small">No extraction available.</p>
+    {% endif %}
+    {% include "agent_identity.html" %}
+    <details class="decision-policy" open data-collapse-mobile>
+      <summary><strong>Policy eligibility</strong>
+        {% if checks %}<span class="{{ 'ok-text' if passed == checks|length else 'bad-text' }}">{{ passed }} of {{ checks|length }} checks passed</span>{% else %}<span class="muted">See policy record</span>{% endif %}</summary>
+      {% if checks %}
+      <ul class="checks decision-checks">
+        {% for ck in checks %}<li class="{{ 'pass' if ck.passed else 'fail' }}"><span aria-hidden="true">{{ '✓' if ck.passed else '✗' }}</span> {{ ck.name | replace('_', ' ') | capitalize }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      <p class="small muted"><a href="#timeline">Review policy evidence</a></p>
+    </details>
+    {% if current.purchase_date_seeded %}
+      <div class="seeded small">Purchase date {{ current.purchase_date_seeded }} — <strong>seeded demo data</strong> (simulates an older purchase).</div>
+    {% endif %}
+  </div>
+  <article class="result-card decision-action {{ result.kind }}" aria-label="{{ result.title }}">
+    <div>
+      <p class="decision-label">{{ 'Exchange outcome' if exchange else 'Refund amount' }}</p>
+      <div class="decision-amount" aria-label="Amount at stake">
+        <strong>{% if exchange %}No refund{% else %}${{ current.amount }} <small>{{ current.currency }}</small>{% endif %}</strong>
+      </div>
+      <p class="decision-eligible"><span class="chip ok">{{ 'Eligible for replacement' if exchange else 'Eligible for a full refund' }}</span></p>
+      <dl class="decision-meta">
+        <dt>Payment</dt><dd>{{ 'Captured' if current.capture_status == 'COMPLETED' else (current.capture_status or 'See evidence') }}</dd>
+        <dt>Supplier</dt><dd>{{ 'Replacement approved (MOCK)' if exchange else 'Not involved' }}</dd>
+        <dt>Approval</dt><dd>Required</dd>
+      </dl>
+    </div>
+    <div class="decision-button-group">
+      {% include "approval_actions.html" %}
+      {% if case_next_step %}<p class="case-next-step" role="status">{{ case_next_step }}</p>{% endif %}
+    </div>
+  </article>
+</div>
+<ol class="money-flow" aria-label="How the money moves">
+  <li class="done"><span>1</span>Customer request</li>
+  <li class="done"><span>2</span>Policy checked</li>
+  <li class="waiting"><span>3</span>Merchant approval</li>
+  <li class="todo"><span>4</span>{{ 'Supplier replacement' if exchange else 'PayPal refund' }}</li>
+</ol>
+{% include "live_run_panel.html" %}

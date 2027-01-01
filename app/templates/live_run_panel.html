@@ -1,0 +1,12 @@
+{% if live_run %}
+      <section class="live-run" id="live-run" aria-label="Live AI agent run">
+        <h3>Live AI agent run <span class="muted small">· {{ live_run.model }} · {{ live_run.tokens }} tokens · {{ live_run.seconds }} s · stopped: {{ live_run.stop_reason }}</span></h3>
+        <ol class="small">
+          {% for s in live_run.steps %}
+            <li><code>{{ s.tool }}</code>{% if s.args %} <span class="muted">{{ s.args | textjson }}</span>{% endif %}
+              → {% if s.result.error %}<span class="bad-text">{{ s.result.error }}</span>{% elif s.result.found is defined %}found {{ s.result.found|length }}{% if s.result.found %}: {{ s.result.found|join('; ') }}{% endif %}{% else %}{{ s.result.status | default('') | replace('_', ' ') }}{% if s.result.refund_api_calls is defined %} · refund calls: {{ s.result.refund_api_calls }}{% endif %}{% if s.result.note %} · {{ s.result.note }}{% endif %}{% endif %}</li>
+          {% endfor %}
+        </ol>
+        <p class="small"><strong>The model's report:</strong> {{ live_run.final_report or '—' }}</p>
+      </section>
+    {% endif %}

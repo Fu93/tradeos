@@ -1,6 +1,6 @@
 # TradeOS
 
-> Technical reference for the PayPal AI Hackathon 2026 build. The dashboard uses a case queue, decision panel, four-step money flow and status line.
+> Technical reference for the PayPal AI Hackathon 2026 build. The decision workspace groups case requests, policy checks, approval controls and payment evidence.
 
 [![CI](https://github.com/Fu93/tradeos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Fu93/tradeos/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE) ![PayPal Sandbox only](https://img.shields.io/badge/PayPal-Sandbox%20only-lightgrey)
 
@@ -10,15 +10,10 @@ Governed returns for small cross-border physical-goods merchants.
 
 ![TradeOS demo](img/demo.gif)
 
-**AI agents are starting to buy for people. Someone has to decide what they may do when the order comes back.**
-PayPal's agentic commerce services ([Agent Ready, Store Sync](https://developer.paypal.com/docsai/growth/agentic-commerce/overview))
-let a buyer's assistant find products and check out; that overview does not cover returns. TradeOS is a **governed
-returns layer** for small cross-border physical-goods merchants: **one inbox for customers and buyers' AI agents**,
-where AI reads the language, deterministic code decides what the policy allows, a merchant approves money movement,
-and PayPal confirms the outcome (signed webhook + independent GET). A buyer agent can *request* a return over TradeOS's
-own restricted `/mcp` gateway (not the official PayPal MCP). No tool lets it approve or refund, dangerous-product
-reports go to a human before any refund or supplier task, and return vs size-exchange are routed differently. The dashboard
-counts how many refunds an agent approved: 0.
+TradeOS brings multilingual customer messages and buyer-agent requests into a single returns workspace.
+The policy engine checks payment and product eligibility, routes safety reports for review, and shows the merchant
+the next step. PayPal Sandbox handles refund execution and confirmation; supplier exchange responses are simulated.
+The [agent gateway](agent-gateway.md) exposes the request and status tools, with merchant approval for buyer-agent refunds.
 
 ### Demo path
 
@@ -34,8 +29,7 @@ The private persistent profile can import an earlier PayPal Sandbox capture for 
 
 ## At a glance
 
-**Problem.** A small cross-border merchant gets *"the shoes are the wrong colour, I want my money back"* in any language.
-Today one person reads it, checks the order, decides, and clicks refund in PayPal: slow, and the same person moves the money.
+**Problem.** Cross-border returns combine language interpretation, order verification, policy checks and payment execution. The merchant has to coordinate these steps across customer messages and PayPal.
 
 **What TradeOS does.** AI reads the message into a strict schema; deterministic Python rules decide eligibility; a person (or,
 only if the merchant opts in, the merchant's own policy) approves; PayPal executes the refund and **confirms** it (signed webhook +

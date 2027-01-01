@@ -1,14 +1,18 @@
 # TradeOS
 
-TradeOS handles refunds and size exchanges for cross-border merchants. A language model reads the customer message and extracts intent, reason and requested action. Fixed policy rules decide eligibility. The merchant approves each refund by default, and PayPal executes it. Automatic approval is opt-in, capped by amount, and never applies to buyer-agent requests. Buyer agents can request a return through a restricted gateway. No agent tool can approve or refund.
+TradeOS is a returns workspace for cross-border merchants. It brings multilingual customer messages and buyer-agent requests into one inbox, shows the policy decision and refundable amount, and gives the merchant a clear next step. Eligible refunds run through PayPal Sandbox after approval; the exchange path uses a simulated supplier.
+
+Buyer-agent requests require merchant approval. Ordinary customer refunds support optional, amount-capped automatic approval under the merchant's policy.
 
 Built solo for the PayPal AI Hackathon 2026. Python, FastAPI, Jinja2.
 
 [Try the PayPal Sandbox demo](https://tradeos-s33z.onrender.com) · [CI](https://github.com/Fu93/tradeos/actions/workflows/ci.yml)
 
-![TradeOS demo](docs/img/demo.gif)
+Local mock walkthrough (the hosted demo above connects to PayPal Sandbox).
 
-“The shoes are too tight” explains the problem. The customer might want another size or a refund. TradeOS reads the reason and requested action separately. The refundable amount comes from the PayPal capture, not from the customer message. Injury reports route to a person for review.
+![TradeOS mock demo](docs/img/demo.gif)
+
+“The shoes are too tight” could be a refund request or a size exchange. TradeOS extracts the reason and requested action separately, verifies the refundable amount against the PayPal capture, and routes possible product hazards to human review.
 
 ## Architecture
 
@@ -25,9 +29,9 @@ flowchart TD
 
 ## Message extraction
 
-The model reads the message. Policy rules still decide eligibility, so a misread cannot move money.
+Structured intent informs the policy engine. Payment facts, eligibility checks and the configured approval policy govern refund execution.
 
-The eval set holds [52 hand-labelled multilingual messages](docs/eval/dataset.json). Labels follow the schema in `app/intent.py` and were written before the run. The recorded run on 8 November 2026 used `openai/gpt-oss-20b` via Groq, compared against English keyword rules.
+The [evaluation set](docs/eval/dataset.json) contains 52 authored, hand-labelled multilingual messages. The labels were frozen before the 8 November 2026 run, which compared `openai/gpt-oss-20b` via Groq with English keyword rules.
 
 | Field | Model | Keywords |
 |---|---:|---:|
@@ -55,7 +59,7 @@ python -m pytest -q tests/test_replay_evidence.py
 PAYPAL_MOCK=1 python -m uvicorn app.main:app
 ```
 
-Open [localhost](http://localhost:8000). Approve Case A to see a completed refund with its evidence timeline. Case B shows the expired return rejected, with no refund call. The default setup uses rule-based safety checks.
+Open [localhost](http://localhost:8000). Run and approve Case A to follow an eligible refund through the audit trail. Case B demonstrates an expired return. The local setup uses a mock payment client and rule-based safety checks.
 
 ## Documentation
 

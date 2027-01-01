@@ -23,7 +23,7 @@ def test_status_is_dot_and_text_not_pills():
 def test_chrome_has_no_slogans_but_keeps_demo_label(app_ctx):
     client, _, _ = app_ctx
     html = client.get("/").text
-    assert "HACKATHON DEMO" in html and "PayPal Sandbox" in html
+    assert "HACKATHON DEMO" in html and "PayPal MOCK · No real money" in html
     assert "PayPal moves the money" not in html
     assert "Use AI where language is ambiguous" not in BASE
 
@@ -49,4 +49,10 @@ def test_demo_case_caption_does_not_claim_a_real_sandbox_capture_in_mock(app_ctx
         monkeypatch.setattr(type(wf), "paypal_mode", property(lambda self, current=mode: current))
         html = client.get("/").text
         assert expected in html
+        if mode == "mock":
+            assert "PayPal MOCK · No real money" in html
+            assert "new simulated PayPal order" in html
+        elif mode == "sandbox":
+            assert "PayPal Sandbox · No real money" in html
+            assert "new PayPal Sandbox demo order" in html
         assert "Run this case to create a real PayPal Sandbox order and capture." not in html

@@ -102,8 +102,7 @@ def test_end_to_end_guarded_case_goes_to_human_without_approve_button(client_wf,
     html = client.get(f"/?case={case_id}").text
     assert f'action="/cases/{case_id}/approve"' not in html  # no Approve button for this case
     assert f'action="/cases/{case_id}/approve-twice"' not in html
-    assert "intent was forced to <code>UNKNOWN</code>" in html
-    assert "policy rejects the case" in html and "no Approve button" in html
+    assert "Keyword fallback flagged the request as <code>UNKNOWN</code>; policy rejected it." in html
     assert "forced to <code>UNKNOWN</code> and the case was sent to a human" not in html
     # narrate() translates the audit title into plain English; the raw title is not on the page
     assert "keyword fallback detected instruction-like wording" in html

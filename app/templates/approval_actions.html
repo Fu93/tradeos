@@ -1,0 +1,17 @@
+<div class="row gap actions">
+            {% if current.scenario == "D" %}
+              <form method="post" action="/cases/{{ current.id }}/approve-twice" class="js-busy"><button class="btn primary">Approve twice (simulated double-click)</button></form>
+            {% else %}
+              {% if current.decision == "EXCHANGE_ELIGIBLE" %}
+              <form method="post" action="/cases/{{ current.id }}/approve" class="js-busy"><button class="btn primary">Approve exchange (no refund)</button></form>
+              {% else %}
+              <form method="post" action="/cases/{{ current.id }}/approve" class="js-busy"><button class="btn primary">Approve &amp; refund ${{ current.amount }}</button></form>
+              {% endif %}
+            {% endif %}
+            <form method="post" action="/cases/{{ current.id }}/decline" class="js-busy"><button class="btn ghost">Decline</button></form>
+          </div>
+          {% if compact_decision %}
+  <p class="muted small">{{ "No refund is issued for an exchange." if current.decision == "EXCHANGE_ELIGIBLE" else "Refunds execute only after approval." }} Your decision is recorded in the audit trail.{% if agent %} This case needs a person because an AI agent asked for it.{% endif %}</p>
+{% else %}
+  <p class="muted small">Nothing is refunded without an approval recorded on the audit chain. {% if agent %}This case needs a person because an AI agent asked for it: agent requests are never approved automatically.{% else %}This case needs a person: either autonomy is off, or it falls outside the merchant's limits.{% endif %}</p>
+{% endif %}

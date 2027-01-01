@@ -77,7 +77,7 @@ def test_one_click_plays_three_scenes_through_the_mcp_tools(site):
     assert run["case_links"][0]["href"] == f"/?case={honest}#pending"
     assert run["case_links"][1]["href"] == f"/?case={blocked}#pending"
     page = client.get(f"/agent-runs/{run['id']}").text
-    assert "A script, not a model" in page and "chooses every tool call itself" not in page
+    assert "A scripted MCP client runs three scenarios" in page and "chooses every tool call itself" not in page
     assert "Scripted MCP client" in page and "Prompt injection:" in page
     assert f'href="/?case={honest}#pending"' in page and f'href="/?case={blocked}#pending"' in page
     section = agents_section(client.get(f"/?case={honest}").text)

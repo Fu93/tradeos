@@ -1,11 +1,10 @@
-# Impact proof: what the evals show, and what they do not
+# Evaluation evidence and validation scope
 
-> **Status: evidence summary, no new claims.** Every number below is copied or summed from the committed eval
-> artifacts named in each table. Nothing was re-run for this document. The supplier-routing experiment is on **MOCK
-> data** (mock catalogue and mock suppliers) and is **not on `main`**: its artifacts are on branch `exp/supplier-routing-mvp1`, commit
-> `95d45f1`, and are linked by commit below so the links do not drift.
+> This summary consolidates recorded evaluation artifacts. The supplier-routing experiment uses a simulated catalogue
+> and suppliers on branch `exp/supplier-routing-mvp1`, commit `95d45f1`. The links below identify that frozen build;
+> the experiment is separate from the deployed main branch.
 
-## Three validation levels (do not mix them up)
+## Validation levels
 
 | Level | What it is | Where it stands |
 |---|---|---|
@@ -107,7 +106,7 @@ Intent-extraction eval on 52 hand-labelled messages (full LLM re-run 2026-11-08,
 LLM exact match 79% (41/52) vs keyword fallback 33% (17/52); intent alone 94% (49/52); 7 prompt-injection messages, 0 unwarranted accepts (keyword `missed_accept` 25).
 Labels by one author, no inter-annotator check (its own "Limits").
 
-## What this does NOT show
+## Validation scope and remaining evidence
 * No real-money or live-customer outcomes. Everything here is tests on synthetic or hand-written messages and the PayPal Sandbox.
 * No claim that the numbers will hold on real traffic, other languages, or other models.
 * The supplier-routing experiment (mock suppliers, mock catalogue) is not part of the deployed app on `main`.

@@ -4,10 +4,10 @@
 <section class="controls">
   <div>
     <h1>Disputes <span class="chip neutral">READ-ONLY</span></h1>
-    <p class="muted">Disputes PayPal reports for this Sandbox app, from signed <code>CUSTOMER.DISPUTE.*</code> webhooks or a read-only GET. Actions stay in PayPal: evidence, acceptance, appeal, offers and messages.</p>
+    <p class="muted">View disputes received from PayPal webhooks or a status refresh. Manage responses and evidence in PayPal.</p>
   </div>
   <div class="buttons">
-    <form method="post" action="/disputes/sync" class="js-busy"><button class="btn primary" title="GET /v1/customer/disputes — read-only">Fetch from PayPal (read-only GET)</button></form>
+    <form method="post" action="/disputes/sync" class="js-busy"><button class="btn primary" title="GET /v1/customer/disputes — read-only">Fetch from PayPal</button></form>
   </div>
 </section>
 {% if flash %}<div class="notice" role="status">{{ flash }}</div>{% endif %}
@@ -20,7 +20,7 @@
 {% endif %}
 <section class="block">
   {% if not disputes %}
-    <p>No disputes recorded. A dispute appears here after PayPal sends a verified <code>CUSTOMER.DISPUTE.*</code> webhook (the webhook must be subscribed to those events) or after you fetch from PayPal.</p>
+    <p>No disputes recorded. Fetch from PayPal or wait for a subscribed, verified dispute webhook.</p>
   {% endif %}
   {% for d in disputes %}
   <article class="dispute" id="dispute-{{ d.dispute_id }}">

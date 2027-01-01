@@ -29,7 +29,7 @@ def test_judge_path_shows_agent_and_blocked_case_links(tmp_path):
                      extractor=KeywordIntentExtractor())
     initial = guide(dashboard(app))
     assert 'action="/demo/agent-scenes"' in initial
-    assert "The MCP scenes use a script, not a model" in initial
+    assert "The MCP scenes use a scripted client" in initial
     assert "Open honest return" not in initial
     assert "steps 2–3 appear here" in initial
 

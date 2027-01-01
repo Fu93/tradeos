@@ -64,10 +64,11 @@ def record(base: str, out: Path, chromium: str | None = None) -> int:
         shot(page, 3400, "#pending")
 
         page.goto(f"{base}/", wait_until="domcontentloaded")
+        page.locator(".demo-actions > summary").click()
         page.locator('form[action="/demo/run/A"] button').click()
         approve = page.locator('form[action$="/approve"] button').first
         approve.wait_for(timeout=20000)
-        page.locator(".decision-summary").wait_for(timeout=20000)
+        page.locator(".decision-layout").wait_for(timeout=20000)
         shot(page, 3400, "#pending")
 
         approve.click()
@@ -75,6 +76,7 @@ def record(base: str, out: Path, chromium: str | None = None) -> int:
         shot(page, 3400, "#pending")
 
         page.goto(f"{base}/", wait_until="domcontentloaded")
+        page.locator(".demo-actions > summary").click()
         page.locator('form[action="/demo/run/B"] button').click()
         page.locator("#pending").get_by_text("Refund not executed").first.wait_for(
             timeout=20000

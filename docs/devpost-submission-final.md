@@ -1,4 +1,4 @@
-# TradeOS — Devpost submission (English, final paste)
+# TradeOS — Devpost submission draft (November 2026)
 
 **Verified hosted build (9 Nov 2026):** `88b0be9300a2639979c388020a967d045713d71c` · **Video recorded on:** `49261e5` (docs/copy-only difference) · **Demo:** https://tradeos-s33z.onrender.com  
 **License:** MIT · **YouTube:** _TBD — placeholder; do not submit until a public video under 3:00 exists_
@@ -15,7 +15,7 @@ Buyer agents request. Merchants approve. PayPal confirms.
 
 ## Inspiration
 
-*(Illustrative scenario — not a measured merchant case study.)* A small cross-border shop sells physical goods on
+Consider a small cross-border shop selling physical goods on
 PayPal. Buyers' AI assistants can already find products and check out. When those same assistants ask for a return —
 or get talked into “refund me $500” — the merchant still has to decide. Today that usually means one person reading
 mail, looking up the capture, and clicking refund in PayPal. TradeOS explores a governed middle layer: AI for
@@ -74,9 +74,7 @@ docs/copy. Historical runs remain labelled historical in [`submission-evidence.m
 ## Why different
 
 Agentic checkout helps a buyer spend. Returns need a different trust boundary: the buyer agent may speak, but the
-merchant must control money. TradeOS encodes that boundary in tools and code rather than in prompts alone. We do
-**not** claim to be first or unique — only that this build keeps request, approval and PayPal confirmation separate
-and measurable.
+merchant controls money. TradeOS separates the request, approval and PayPal confirmation through its tool permissions and policy engine, so each stage can be inspected independently.
 
 ## Challenges & what we learned
 
@@ -86,7 +84,7 @@ and measurable.
 - Shared ephemeral demos need clear UI hints: free text creates a **new** Sandbox order; IDs in the message are not
   looked up.
 
-## Limits & next
+## Demo scope and next steps
 
 - **Sandbox only** — no live money.
 - Single-merchant **shared ephemeral** demo (resets on restart / deploy).
@@ -97,7 +95,6 @@ and measurable.
 - Opt-in auto-approval (non-agent refunds up to a merchant limit; size exchanges) is experimental, unit-tested only,
   and **off** on the hosted demo. Agent requests still need a person even if it is turned on.
 - Buyer identity is **unverified** (self-declared agent / on-behalf-of names).
-- Not fraud-proof, not production-ready, not a claim of zero bugs or 100% accuracy.
 
 ## Built with
 

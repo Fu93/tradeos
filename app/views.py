@@ -338,8 +338,7 @@ def result_card(db: Database, case: dict | None, webhook_configured: bool = True
         approval_line = ("Approved by the merchant's policy (auto) — no human involved. " if auto
                          else "Approved by a human. ")
         return {**base, "kind": "ok", "icon": "✓", "title": "Refund COMPLETED",
-                "subtitle": f"{approval_line}Confirmed by PayPal — COMPLETED came from {via_text}. "
-                            "TradeOS shows success only after PayPal reports COMPLETED.",
+                "subtitle": f"{approval_line}Confirmed by PayPal — COMPLETED came from {via_text}.",
                 "rows": [("PayPal Order ID", case.get("order_id")), ("Capture ID", case.get("capture_id")),
                          ("Refund ID", case.get("refund_id")),
                          ("Amount", f"${amount.get('value', case['amount'])} {amount.get('currency_code', case['currency'])}"),

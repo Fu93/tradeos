@@ -21,7 +21,7 @@ def test_proves_panel_before_any_webhook_or_reconcile(app_ctx):
     assert p["webhook"]["state"] == "waiting" and p["webhook"]["ok"] is None
     assert p["reconcile"] == {"done": False, "ok": None, "text": "not yet — press “Check against PayPal”", "time": None}
     html = panel_html(client.get(f"/?case={case_id}").text)
-    assert "PayPal proves" in html and "PayPal-Debug-Id (" in html and "Not verified yet" in html
+    assert "Payment verification" in html and "PayPal-Debug-Id (" in html and "Not verified yet" in html
     assert "Not checked yet" in html and "MOCK mode" in html  # never presents mock IDs as real PayPal
 
 

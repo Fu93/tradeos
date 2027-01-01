@@ -38,3 +38,36 @@ def test_css_uses_oklch_semantic_tokens_and_flat_surfaces():
     assert "--color-surface: oklch(" in CSS
     assert "linear-gradient" not in CSS
     assert "backdrop-filter" not in CSS
+
+
+def test_approval_workspace_keeps_one_control_and_one_latest_policy_list(app_ctx):
+    client, pp, wf = app_ctx
+    cid = case_from(client.post("/demo/run/A", follow_redirects=False))
+    html = client.get(f"/?case={cid}").text
+    assert 'class="block compact-decision"' in html
+    assert html.count(f'action="/cases/{cid}/approve"') == 1
+    assert html.count(f'action="/cases/{cid}/decline"') == 1
+    assert '5 of 5 checks passed' in html
+    assert html.count('class="checks decision-checks"') == 1
+    assert 'data-collapse-rail' in html and 'class="evidence-disclosure"' in html
+    assert wf.db.get_case(cid)["status"] == "PENDING_APPROVAL"
+    pp.refund_capture.assert_not_called()
+
+
+def test_blocked_case_does_not_use_approval_workspace(app_ctx):
+    client, pp, _ = app_ctx
+    cid = case_from(client.post("/demo/run/B", follow_redirects=False))
+    html = client.get(f"/?case={cid}").text
+    assert 'class="block compact-decision"' not in html
+    assert f'action="/cases/{cid}/approve"' not in html
+    assert "Refund not executed" in html
+    pp.refund_capture.assert_not_called()
+
+
+def test_fresh_workspace_prefers_case_a(app_ctx):
+    client, _, wf = app_ctx
+    case_a = wf.db.latest_case("A")["id"]
+    case_b = wf.db.latest_case("B")["id"]
+    html = client.get("/").text
+    assert f'href="/?case={case_a}" class="tab active"' in html
+    assert f'href="/?case={case_b}" class="tab active"' not in html

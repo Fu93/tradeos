@@ -246,8 +246,8 @@ def test_judge_guidance_and_environment_status_are_visible(settings):
     client, pp, wf = make(settings)
     html = client.get("/").text
     assert "HACKATHON DEMO" in html
-    assert "PayPal Sandbox" in html
-    assert "No real money" in html
+    assert "PayPal MOCK · No real money" in html
+    assert "PayPal: MOCK mode" in html
     assert "Judge path" in html
     assert "Buyer agents request. Merchants approve. PayPal confirms." in html
     assert 'action="/demo/agent-scenes"' in html
@@ -290,9 +290,9 @@ def test_home_three_step_hint_and_sandbox_notice_without_stale_or_overclaiming_t
     for step in ("Agent asks", "Inspect, then approve", "Compare the refusal"):
         assert step in html
     assert html.index("Agent asks") < html.index("Inspect, then approve") < html.index("Compare the refusal")
-    assert "PayPal Sandbox: no real money moves" in html
+    assert "PayPal MOCK: simulated IDs; no real money" in html
     assert "This public demo is shared" in html and "ephemeral database" in html
-    assert "new PayPal Sandbox demo order" in html and "not looked up" in html
+    assert "new simulated PayPal order" in html and "not looked up" in html
     # the old "wakes up" cold-start note and "free tier" wording are stale on the Starter plan
     assert "Free-tier note" not in html and "wakes up" not in html and "free tier" not in html.lower()
     assert "guaranteed" not in html.lower()
@@ -310,7 +310,7 @@ def test_private_persistent_profile_omits_public_shared_ephemeral_notice(tmp_pat
                      extractor=FakeExtractor(), note_writer=TemplateNoteWriter())
     auth = "Basic " + base64.b64encode(b"operator:" + token.encode()).decode()
     html = TestClient(app).get("/", headers={"Authorization": auth}).text
-    assert "PayPal Sandbox: no real money moves" in html
+    assert "PayPal MOCK: simulated IDs; no real money" in html
     assert "This public demo is shared" not in html and "ephemeral database" not in html
 
 
@@ -328,7 +328,7 @@ def test_local_file_db_omits_public_shared_ephemeral_notice(tmp_path):
         assert not s.operator_token and not s.persistent_data_dir
         client, _, _ = make(s)
         html = client.get("/").text
-        assert "PayPal Sandbox: no real money moves" in html
+        assert "PayPal MOCK: simulated IDs; no real money" in html
         assert "This public demo is shared" not in html and "ephemeral database" not in html
     finally:
         import shutil
