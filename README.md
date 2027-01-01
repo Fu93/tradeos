@@ -6,7 +6,7 @@ Built solo for the PayPal AI Hackathon 2026. Python, FastAPI, Jinja2.
 
 [Try the PayPal Sandbox demo](https://tradeos-s33z.onrender.com) · [CI](https://github.com/Fu93/tradeos/actions/workflows/ci.yml)
 
-![TradeOS decision-first dashboard: a safety report held for review, an eligible refund awaiting merchant approval, the completed refund, and an expired return rejected](docs/img/demo.gif)
+![TradeOS demo](docs/img/demo.gif)
 
 “The shoes are too tight” explains the problem. The customer might want another size or a refund. TradeOS reads the reason and requested action separately. The refundable amount comes from the PayPal capture, not from the customer message. Injury reports route to a person for review.
 

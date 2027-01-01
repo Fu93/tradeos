@@ -1,6 +1,6 @@
 # TradeOS
 
-> Technical reference for the PayPal AI Hackathon 2026 build. The demo GIF shows the decision-first dashboard: case queue, decision panel, four-step money flow and status line. Older screenshots in linked documents show the submission layout.
+> Technical reference for the PayPal AI Hackathon 2026 build. The dashboard uses a case queue, decision panel, four-step money flow and status line.
 
 [![CI](https://github.com/Fu93/tradeos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Fu93/tradeos/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE) ![PayPal Sandbox only](https://img.shields.io/badge/PayPal-Sandbox%20only-lightgrey)
 
@@ -8,9 +8,7 @@ Governed returns for small cross-border physical-goods merchants.
 
 **Live demo:** https://tradeos-s33z.onrender.com
 
-![TradeOS decision-first dashboard: a safety report held for review, an eligible refund awaiting merchant approval, the completed refund, and an expired return rejected](img/demo.gif)
-
-<sub>Recorded locally on 1 January 2027 with the mock PayPal client. The status line in each frame reads “PayPal: MOCK mode”.</sub>
+![TradeOS demo](img/demo.gif)
 
 **AI agents are starting to buy for people. Someone has to decide what they may do when the order comes back.**
 PayPal's agentic commerce services ([Agent Ready, Store Sync](https://developer.paypal.com/docsai/growth/agentic-commerce/overview))
