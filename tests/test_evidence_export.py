@@ -78,3 +78,23 @@ def test_crash_before_call_log_does_not_claim_refund_api_was_never_called(app_ct
     page = client.get(f"/cases/{cid}/evidence").text
     assert "Refund API: OUTCOME UNKNOWN" in page and "Refund API: NOT CALLED" not in page
     assert wf.db.verify_chain(cid)["ok"]
+
+
+@pytest.mark.parametrize(("mode", "note"), [
+    ("mock", "MOCK mode — IDs are fake; no real money"),
+    ("sandbox", "PayPal Sandbox (test API) — no real money"),
+    ("unconfigured", "PayPal not configured"),
+    ("live", "PayPal LIVE — real money"),
+])
+def test_export_labels_the_current_environment_in_body_and_json(app_ctx, monkeypatch, mode, note):
+    client, pp, wf = app_ctx
+    cid = case_from(client.post("/demo/run/B", follow_redirects=False))
+    # Change only the reported environment, not the client; these are render tests.
+    monkeypatch.setattr(type(wf), "paypal_mode", property(lambda self: mode))
+    html = client.get(f"/cases/{cid}/evidence").text
+    body = html.split('<section class="block evidence-report">', 1)[1]
+    assert f"<strong>PayPal mode at export:</strong> {note}." in body
+    assert client.get(f"/cases/{cid}/evidence.json").json()["environment"] == {
+        "paypal_mode": mode, "note": note,
+    }
+    assert pp.refund_capture.call_count == 0

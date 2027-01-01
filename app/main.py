@@ -924,8 +924,12 @@ def create_app(settings: Settings | None = None, paypal=None, extractor: IntentE
             b["status"] == "UNKNOWN" for b in batches) else False)
         return {
             "report": "TradeOS case evidence", "generated_at": utcnow(), "case_id": case_id,
-            "environment": {"paypal_mode": wf.paypal_mode, "note": "PayPal Sandbox only — no real money"
-                            if wf.paypal_mode != "live" else "live"},
+            "environment": {"paypal_mode": wf.paypal_mode, "note": {
+                "mock": "MOCK mode — IDs are fake; no real money",
+                "sandbox": "PayPal Sandbox (test API) — no real money",
+                "unconfigured": "PayPal not configured",
+                "live": "PayPal LIVE — real money",
+            }.get(wf.paypal_mode, "Unknown PayPal mode")},
             "summary": {k: case.get(k) for k in ("status", "decision", "human_decision", "approval_source",
                                                  "refund_status")},
             "paypal_ids": ids, "refund_batches": batches, "refund_api_called": refund_api_called,

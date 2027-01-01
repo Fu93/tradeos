@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Merchant Sandbox order · TradeOS{% endblock %}
+{% block title %}{{ 'Merchant mock order' if paypal_mode == 'mock' else 'Merchant Sandbox order' }} · TradeOS{% endblock %}
 {% block content %}
 <section class="block">
-  <h1>{{ 'Imported Sandbox capture' if imported|default(false) else 'Merchant Sandbox order' }}</h1>
+  <h1>{{ 'Imported Sandbox capture' if imported|default(false) else ('Merchant mock order' if paypal_mode == 'mock' else 'Merchant Sandbox order') }}</h1>
   {% if imported|default(false) %}
   <p class="small muted">PayPal Sandbox confirmed this capture under the connected merchant credentials. Item and buyer details are merchant-attested.</p>
   {% else %}
-  <p class="small muted">Demo order captured in PayPal Sandbox for a buyer-agent return request; not an imported store order.</p>
+  <p class="small muted">{{ 'Simulated PayPal order for a buyer-agent return request; IDs are fake.' if paypal_mode == 'mock' else 'Demo order captured in PayPal Sandbox for a buyer-agent return request; not an imported store order.' }}</p>
   {% endif %}
   <p>Order: <a href="/?case={{ case.id }}">{{ case.id }}</a> · Status: <strong>{{ case.status }}</strong></p>
   {% if return_pass %}

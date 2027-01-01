@@ -540,7 +540,8 @@ main:focus { outline: none; }
   --ag-wrapper-border-radius: 8px; --ag-font-size: 13.5px;
   --ag-value-change-value-highlight-background-color: var(--color-warning-bg); }
 .inbox-grid .ag-row.row-safety { box-shadow: none; background: var(--color-danger-bg); }
-.inbox-grid .cell-chip { line-height: 1.4; }
+.inbox-grid .cell-chip { display: inline-flex; align-items: center; gap: 6px; padding: 0;
+  border-radius: 0; line-height: 1.4; }
 .inbox-grid .cell-chip.needs_you { color: var(--color-warning); background: transparent; }
 .inbox-grid .cell-chip.needs_you::before { background: var(--color-warning); }
 .inbox-grid .cell-chip.waiting { color: var(--color-text-muted); background: transparent; }
@@ -559,6 +560,10 @@ main:focus { outline: none; }
 #swagger-ui { max-width: 1320px; margin: 0 auto; padding: 8px 28px 40px; }
 #swagger-ui .swagger-ui { font-family: inherit; color: var(--color-text); }
 #swagger-ui .swagger-ui .opblock { border-radius: 8px; box-shadow: none; }
+/* Vendored Swagger version badges contain pre elements; keep site pre styling out. */
+#swagger-ui .swagger-ui .info .title small { background-color: var(--color-text-muted); }
+#swagger-ui .swagger-ui .info .title small.version-stamp { background-color: var(--color-success); }
+#swagger-ui .swagger-ui .info .title small pre { background: transparent; border: 0; padding: 0; }
 @media (max-width: 900px) {
   .inbox-stats { grid-template-columns: repeat(2, 1fr); }
   .stat { border-bottom: 1px solid var(--color-border); }
@@ -573,6 +578,6 @@ main:focus { outline: none; }
   .api-back, #swagger-ui { padding-left: 16px; padding-right: 16px; margin-left: 0; margin-right: 0; }
 }
 @media print {
-  .demo-ribbon, .topbar, .footer { display: none; }
+  .demo-ribbon, .topbar, .footer, .evidence-report .report-actions { display: none; }
   main { max-width: none; padding: 0; }
 }

@@ -27,6 +27,37 @@ jobs:
         env:
           PAYPAL_MOCK: "1"
         run: pytest -q --cov=app --cov-report=term-missing --cov-fail-under=90
+  ui:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12.15"
+          cache: pip
+      - run: pip install -r requirements.lock
+      - run: pip install playwright==1.62.0
+      - run: python -m playwright install --with-deps chromium
+      - run: sudo apt-get install -y poppler-utils
+      - name: Browser and printed evidence regression checks (mock only)
+        env:
+          PAYPAL_MOCK: "1"
+          TRADEOS_ALLOW_LIVE: "0"
+          PAYPAL_CLIENT_ID: ""
+          PAYPAL_CLIENT_SECRET: ""
+          LLM_API_KEY: ""
+          TRADEOS_DB_PATH: ${{ runner.temp }}/tradeos-ui.db
+        run: |
+          uvicorn app.main:app --host 127.0.0.1 --port 8765 > /tmp/tradeos-ui.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:8765/healthz >/dev/null; then break; fi
+            sleep 0.25
+          done
+          curl --fail --silent http://127.0.0.1:8765/healthz >/dev/null
+          python scripts/check_ui_regressions.py http://127.0.0.1:8765
   audit:
     runs-on: ubuntu-latest
     steps:

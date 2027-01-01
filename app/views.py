@@ -502,7 +502,12 @@ def result_card(db: Database, case: dict | None, webhook_configured: bool = True
         return {**base, "kind": "warn", "icon": "⏳", "title": "Waiting for sandbox buyer payment",
                 "subtitle": "Card capture was unavailable; approve the order as a sandbox buyer.", "rows": []}
     return {**base, "kind": "neutral", "icon": "▶", "title": "Not run yet",
-            "subtitle": "Run this case to create a real PayPal Sandbox order and capture.", "rows": []}
+            "subtitle": {
+                "mock": "Run this case to simulate a PayPal order and capture. No real money moves.",
+                "sandbox": "Run this case to create a test order and capture in PayPal Sandbox. No real money moves.",
+                "unconfigured": "Configure PayPal Sandbox or enable mock mode before running this case.",
+                "live": "PayPal is in live mode; do not run demo cases with real money.",
+            }.get(paypal_mode, "Check the PayPal configuration before running this case."), "rows": []}
 
 
 # ---------------------------------------------------------------- AI panel

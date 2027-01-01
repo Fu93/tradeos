@@ -68,5 +68,5 @@
   </ul>
   {% else %}<p class="muted small">No refund batch yet.</p>{% endif %}
   {% if mixed.batches %}<form method="post" action="/cases/{{ mixed.case_id }}/refresh-refund" class="js-busy actions"><button class="btn small ghost">Check against PayPal</button></form>{% endif %}
-  <div class="seeded">Order lines, prices and the customer message are <strong>seeded demo data</strong>. The PayPal order and capture are a Sandbox transaction. Per-line readings are preset; amounts come from item prices.</div>
+  <div class="seeded">Order lines, prices and the customer message are <strong>seeded demo data</strong>. {% if paypal_mode == 'mock' %}The PayPal order and capture are simulated locally; IDs are fake.{% elif paypal_mode == 'sandbox' %}The PayPal order and capture use the Sandbox test API.{% else %}Check the PayPal environment in the system status.{% endif %} Per-line readings are preset; amounts come from item prices.</div>
 </article>

@@ -100,7 +100,7 @@
   <p class="small muted">Or one at a time:</p>
   {% endif %}
   <ul>
-    <li><a href="/">Cases</a>: run Case A, a customer's eligible return (a real PayPal Sandbox order and capture).</li>
+    <li><a href="/">Cases</a>: run Case A, a customer's eligible return ({% if paypal_mode == 'mock' %}a simulated PayPal order and capture{% elif paypal_mode == 'sandbox' %}a test order and capture in PayPal Sandbox{% else %}check the PayPal configuration first{% endif %}).</li>
     <li><a href="/#agents">AI agents</a>: let a scripted client or a live model ask for returns through <code>/mcp</code>.</li>
   </ul>
 </div>
