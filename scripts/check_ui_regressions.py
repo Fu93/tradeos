@@ -68,12 +68,41 @@ def check(base: str, chromium: str | None = None) -> None:
         approve = page.locator('form[action$="/approve"] button').first
         approve.wait_for()
         assert page.locator(".decision-checks li").count() == 5
+        def check_decision_viewport(width: int, height: int, phase: str) -> None:
+            # MediaQueryList change listeners apply on the next render cycle. Observe their
+            # actual disclosure state and settle font/layout before measuring, without
+            # scrolling the decision into view or hiding any overflowing element.
+            page.wait_for_function("""() => {
+              const rail = document.querySelector('[data-collapse-rail]');
+              const mobile = [...document.querySelectorAll('[data-collapse-mobile]')];
+              return rail && rail.open === (innerWidth > 800) &&
+                mobile.every(e => e.open === (innerWidth > 640));
+            }""")
+            page.evaluate("""async () => {
+              await document.fonts.ready;
+              await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+              window.scrollTo(0, 0);
+            }""")
+            box = approve.bounding_box()
+            layout = page.evaluate("""() => ({
+              viewport: innerWidth, document: document.documentElement.scrollWidth,
+              railOpen: document.querySelector('[data-collapse-rail]').open,
+              railHeight: document.querySelector('[data-collapse-rail]').getBoundingClientRect().height,
+              y: scrollY,
+            })""")
+            assert layout["y"] == 0, (width, phase, layout)
+            assert box and box["y"] >= 0 and box["y"] + box["height"] <= height, (width, phase, box, layout)
+            assert layout["document"] <= layout["viewport"], (width, phase, layout)
+            print(f"Decision {width}px ({phase}): approval visible at {box['y'] + box['height']:.0f}px")
+
         for width, height in ((1440, 900), (1024, 900), (768, 900), (390, 844), (320, 844)):
             page.set_viewport_size({"width": width, "height": height})
-            box = approve.bounding_box()
-            assert box and box["y"] >= 0 and box["y"] + box["height"] <= height, (width, box)
-            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), width
+            check_decision_viewport(width, height, "resize")
+            page.reload()
+            approve.wait_for()
+            check_decision_viewport(width, height, "initial load")
         page.set_viewport_size({"width": 1440, "height": 900})
+        check_decision_viewport(1440, 900, "resize back")
         page.locator('a[href="#timeline"]').click()
         assert page.locator("#timeline").is_visible()
         page.locator(".evidence-disclosure").filter(has=page.locator("#timeline")).locator("summary").first.click()
