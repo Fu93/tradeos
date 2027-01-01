@@ -45,6 +45,7 @@
   </div>
 </section>
 
+<details class="fold demo-fold"><summary>Judge path · about 3 minutes</summary>
 <section class="demo-guide" aria-labelledby="demo-guide-title">
   <div class="guide-copy">
     <div class="eyebrow">Judge path · about 3 minutes</div>
@@ -80,6 +81,7 @@
     {% endif %}
   </div>
 </section>
+</details>
 {% if allow_public_reset %}
 <details class="small muted"><summary>Reset the shared demo (advanced)</summary>
   <p>This archives every visitor's active cases. The judge path above does not need a reset.</p>
@@ -89,13 +91,15 @@
 
 {% if flash %}<div class="flash {{ flash_kind or 'bad' }}" role="alert">{{ flash }}{% if flash_link %} <a href="{{ flash_link.href }}">{{ flash_link.text }}</a>{% endif %}</div>{% endif %}
 
-<nav class="tabs" aria-label="Cases">
-  <span class="muted small">Cases:</span>
+<div class="workspace">
+<nav class="tabs case-queue" aria-label="Case queue">
+  <span class="queue-title">Case queue</span>
   {% for c in case_tabs %}
     <a href="/?case={{ c.id }}" class="tab {{ 'active' if current and c.id == current.id }}"{% if current and c.id == current.id %} aria-current="true"{% endif %} title="{{ c.label }}">
       <strong>{{ c.label or c.id }}</strong> <span class="muted">{{ c.id }}</span>{% if c.scenario == 'G' %} <span class="chip agent">AI agent</span>{% endif %} {{ status_chip(c) }}</a>
   {% endfor %}
 </nav>
+<div class="workspace-main">
 
 <!-- The loop, lit for the selected case -->
 <ol class="pipeline" aria-label="Pipeline for the selected case">
@@ -113,6 +117,34 @@
   <section class="block" id="pending">
     <h2 id="pending-title"><span class="num">1</span> {{ section_title }}
       {% if current %}<span class="muted small">· {{ current.label }} · case {{ current.id }}</span>{% endif %}</h2>
+    {% if current %}
+    <div class="decision-summary" aria-label="Decision summary">
+      <div class="decision-amount">
+        <span class="decision-label">Amount at stake</span>
+        <strong>${{ current.amount }} {{ current.currency }}</strong>
+        <span class="muted small">{% if current.status == "PENDING_APPROVAL" %}Waiting for your approval — nothing moves until you decide.{% elif current.approval_source == "auto" %}Approved by the merchant's own policy (auto).{% elif current.approval_source == "human" %}Approved by a person (merchant).{% elif current.status == "REJECTED" %}Rejected by policy — no approval is offered.{% elif current.status == "DECLINED_BY_HUMAN" %}Declined by a person.{% else %}No approval recorded yet.{% endif %}</span>
+      </div>
+      {% if ai %}
+      <div class="decision-facts">
+        <p class="quote">“{{ ai.message }}”</p>
+        <p class="small"><span class="muted">AI extracted:</span>
+          <code>{{ ai.intent.intent }}</code> <code>{{ ai.intent.reason }}</code> <code>{{ ai.intent.requested_action }}</code>
+          {% if ai.assist %}<span class="muted">· {{ ai.assist.language }}</span>{% endif %}</p>
+        {% for e in timeline %}{% if e.stage == "policy" and e.detail and e.detail.checks %}
+        <ul class="checks decision-checks">
+          {% for ck in e.detail.checks %}<li class="{{ 'pass' if ck.passed else 'fail' }}">{{ '✓' if ck.passed else '✗' }} {{ ck.name | replace('_', ' ') }}</li>{% endfor %}
+        </ul>
+        {% endif %}{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <ol class="money-flow" aria-label="How the money moves">
+      <li class="{{ 'done' if ai else 'todo' }}"><span>1</span>Customer message</li>
+      <li class="{{ 'blocked' if current.status == 'REJECTED' else ('done' if current.decision else 'todo') }}"><span>2</span>Policy checks</li>
+      <li class="{{ 'waiting' if current.status == 'PENDING_APPROVAL' else ('blocked' if current.status in ('REJECTED', 'DECLINED_BY_HUMAN') else ('done' if current.approval_source else 'todo')) }}"><span>3</span>Merchant approval</li>
+      <li class="{{ 'done' if current.status == 'REFUND_COMPLETED' else ('waiting' if current.status in ('REFUND_PENDING', 'REFUND_AMOUNT_REVIEW', 'REFUND_OUTCOME_UNKNOWN') else 'todo') }}"><span>4</span>PayPal refund</li>
+    </ol>
+    {% endif %}
     {% if current and case_next_step %}
       <p class="case-next-step" role="status"><strong>Next step:</strong> {{ case_next_step }}</p>
     {% endif %}
@@ -258,8 +290,10 @@
     </form>
   </section>
 </div>
+</div>
+</div>
 
-<div class="grid-mid">
+<div class="grid-mid secondary">
   <!-- 2. Case timeline -->
   <section class="block" id="timeline">
     <h2><span class="num">2</span> Case timeline {% if current %}<span class="muted small">· {{ current.id }}</span>{% endif %}</h2>
@@ -440,6 +474,7 @@
 </div>
 
 <!-- Failure & safety modes -->
+<details class="fold"><summary>Failure &amp; safety modes</summary>
 <section class="block failures" id="failures">
   <h2>Failure &amp; safety modes <span class="muted small">— each runs the same loop against PayPal Sandbox</span></h2>
   <div class="fm-grid">
@@ -460,9 +495,11 @@
     {% endfor %}
   </div>
 </section>
+</details>
 
 {% if agents %}
 <!-- AI agents (MCP gateway) -->
+<details class="fold"><summary>AI agents (MCP)</summary>
 <section class="block agents" id="agents">
   <h2>AI agents (MCP) <span class="muted small">— an agent can request a return, never approve one</span></h2>
   <p class="small">Agents connect to <code>/mcp</code> and are offered
@@ -533,8 +570,10 @@
     {% endfor %}
   </div>
 </section>
+</details>
 {% endif %}
 
+<details class="fold"><summary>Case economics and demo evidence</summary>
 <div class="grid-bottom">
   <!-- 3. Case economics (illustrative) -->
   <section class="block" id="economics">
@@ -582,4 +621,5 @@
     <p class="note">{{ exchange_copy }}</p>
   </section>
 </div>
+</details>
 {% endblock %}
