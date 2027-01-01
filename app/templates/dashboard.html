@@ -35,13 +35,13 @@
 <section class="controls">
   <div>
     <h1>Merchant operations</h1>
-    <p class="muted">Customer speaks naturally → AI reads the language → Python rules decide eligibility → a human approves, or the merchant's policy does when autonomy is on → PayPal moves the money.</p>
+    <p class="muted">Customer message → AI extraction → policy checks → merchant approval → PayPal refund.</p>
     <p class="muted small">Autonomy {% if settings.auto_enabled %}<strong>ON</strong> — a policy-eligible refund up to ${{ settings.auto_refund_max_amount }} {{ settings.currency }} is approved by the merchant's own policy, with no human. Recorded on the audit chain as <code>approval_source: auto</code>.{% else %}<strong>OFF</strong> — every refund needs a person to approve it.{% endif %}</p>
   </div>
   <div class="buttons">
-    <form method="post" action="/demo/run/A" class="js-busy"><button class="btn primary" title="Order + capture on PayPal Sandbox, then run the loop">▶ Run Case A — eligible return (refund)</button></form>
+    <form method="post" action="/demo/run/A" class="js-busy"><button class="btn primary" title="{{ 'Simulate a PayPal order and capture' if paypal_mode == 'mock' else ('Test order and capture in PayPal Sandbox' if paypal_mode == 'sandbox' else 'Check the PayPal configuration') }}; then run the loop">▶ Run Case A — eligible return (refund)</button></form>
     <form method="post" action="/demo/run/B" class="js-busy"><button class="btn" title="Same return request, purchase seeded 45 days ago">▶ Run Case B — outside return window</button></form>
-    <form method="post" action="/demo/run/M" class="js-busy"><button class="btn" title="Real sandbox order with 4 line items (DEMO-DATA): 3 returned for a partial refund, 1 exchanged">▶ Run Case M — mixed order (3 returned, 1 exchanged)</button></form>
+    <form method="post" action="/demo/run/M" class="js-busy"><button class="btn" title="{{ 'Simulated PayPal order' if paypal_mode == 'mock' else ('PayPal Sandbox test order' if paypal_mode == 'sandbox' else 'Check the PayPal configuration') }} with 4 line items (DEMO-DATA): 3 returned for a partial refund, 1 exchanged">▶ Run Case M — mixed order (3 returned, 1 exchanged)</button></form>
   </div>
 </section>
 
@@ -56,7 +56,7 @@
       <li><strong>Inspect, then approve</strong><span>see the extracted intent and extractor used, then check PayPal's refund and signed notice</span></li>
       <li><strong>Compare the refusal</strong><span>the injected request ends with zero Refund API calls</span></li>
       {% else %}
-      <li><strong>Run Case A</strong><span>create an eligible Sandbox return</span></li>
+      <li><strong>Run Case A</strong><span>{{ 'simulate an eligible return' if paypal_mode == 'mock' else ('create an eligible Sandbox return' if paypal_mode == 'sandbox' else 'check the PayPal configuration first') }}</span></li>
       <li><strong>You approve</strong><span>the Refund API is called only after your decision</span></li>
       <li><strong>Check PayPal</strong><span>refund ID · signed notice · reconciliation</span></li>
       {% endif %}

@@ -1,9 +1,9 @@
 {# Mixed order (several line items). Every price here is formatted from integer minor units computed by code;
    nothing on this screen comes from the AI. #}
 <article class="result-card warn mixed" id="mixed"{% if mixed_await_webhook %} data-await-webhook="{{ mixed.case_id }}"{% endif %}>
-  <div class="rc-head"><span class="rc-icon">🧾</span>
+  <div class="rc-head">
     <div><div class="rc-title">Mixed order — {{ mixed.lines | length }} line items <span class="chip neutral">{{ mixed.demo_badge }}</span></div>
-      <div class="rc-sub">Each line is resolved on its own by policy code. You approve one batch and see the exact total first. PayPal Sandbox only: no real money.</div></div></div>
+      <div class="rc-sub">Policy code resolves each line. Approval covers one batch at the exact total shown.</div></div></div>
 
   <div class="mx-table" role="table" aria-label="Per-item decisions">
     <div class="mx-row mx-head" role="row"><span>#</span><span>Item</span><span>Decision</span><span class="mx-num">Refund (item + tax + shipping)</span></div>
@@ -45,7 +45,7 @@
         <button class="btn primary">{% if a.exchange_only %}Approve exchange (no refund){% else %}Approve: {{ a.summary }}{% endif %}</button></form>
       <form method="post" action="/cases/{{ mixed.case_id }}/batches/{{ a.batch.id }}/decline" class="js-busy"><button class="btn ghost">Decline</button></form>
     </div>
-    <p class="muted small">Nothing is refunded without this approval, recorded on the audit chain together with the total and item fingerprint shown here. The amount is computed from item prices by code; the AI never sets it.</p>
+    <p class="muted small">Approval, total and item fingerprint are recorded on the audit chain. Code computes the amount from item prices.</p>
   </div>
   {% elif mixed.can_repropose %}
   <form method="post" action="/cases/{{ mixed.case_id }}/mixed/propose" class="js-busy actions"><button class="btn">Propose a batch for the open items</button></form>
@@ -68,5 +68,5 @@
   </ul>
   {% else %}<p class="muted small">No refund batch yet.</p>{% endif %}
   {% if mixed.batches %}<form method="post" action="/cases/{{ mixed.case_id }}/refresh-refund" class="js-busy actions"><button class="btn small ghost">Check against PayPal</button></form>{% endif %}
-  <div class="seeded">Order lines, prices and the customer's message are <strong>seeded demo data</strong>. The PayPal order and capture are a real Sandbox transaction. Per-line request reading is a stand-in for the AI extractor (not built); amounts never come from it.</div>
+  <div class="seeded">Order lines, prices and the customer message are <strong>seeded demo data</strong>. {% if paypal_mode == 'mock' %}The PayPal order and capture are simulated locally; IDs are fake.{% elif paypal_mode == 'sandbox' %}The PayPal order and capture use the Sandbox test API.{% else %}Check the PayPal environment in the system status.{% endif %} Per-line readings are preset; amounts come from item prices.</div>
 </article>

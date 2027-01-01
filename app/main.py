@@ -182,7 +182,14 @@ def create_app(settings: Settings | None = None, paypal=None, extractor: IntentE
         return HTMLResponse(
             '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
             'content="width=device-width, initial-scale=1"><title>API · TradeOS</title>'
+            '<link rel="stylesheet" href="/static/style.css">'
             '<link rel="stylesheet" href="/static/swagger/swagger-ui.css"></head><body>'
+            '<div class="demo-ribbon" role="status"><strong>HACKATHON DEMO</strong><span>PayPal Sandbox</span>'
+            '<span>No real money</span></div>'
+            '<header class="topbar"><div class="brand"><span class="logo">TradeOS</span>'
+            '<span class="tagline">Returns, policy checks and merchant approval</span></div>'
+            '<nav class="mainnav" aria-label="Pages"><a href="/inbox">Inbox</a><a href="/">Cases</a>'
+            '<a href="/queue">Queue</a><a href="/disputes">Disputes</a></nav></header>'
             '<p class="api-back"><a href="/">← Back to the TradeOS dashboard</a> · '
             '<a href="/openapi.json">openapi.json</a></p><div id="swagger-ui"></div>'
             '<noscript>The interactive API docs need JavaScript. The raw schema is at '
@@ -917,8 +924,12 @@ def create_app(settings: Settings | None = None, paypal=None, extractor: IntentE
             b["status"] == "UNKNOWN" for b in batches) else False)
         return {
             "report": "TradeOS case evidence", "generated_at": utcnow(), "case_id": case_id,
-            "environment": {"paypal_mode": wf.paypal_mode, "note": "PayPal Sandbox only — no real money"
-                            if wf.paypal_mode != "live" else "live"},
+            "environment": {"paypal_mode": wf.paypal_mode, "note": {
+                "mock": "MOCK mode — IDs are fake; no real money",
+                "sandbox": "PayPal Sandbox (test API) — no real money",
+                "unconfigured": "PayPal not configured",
+                "live": "PayPal LIVE — real money",
+            }.get(wf.paypal_mode, "Unknown PayPal mode")},
             "summary": {k: case.get(k) for k in ("status", "decision", "human_decision", "approval_source",
                                                  "refund_status")},
             "paypal_ids": ids, "refund_batches": batches, "refund_api_called": refund_api_called,

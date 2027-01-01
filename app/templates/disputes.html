@@ -4,7 +4,7 @@
 <section class="controls">
   <div>
     <h1>Disputes <span class="chip neutral">READ-ONLY</span></h1>
-    <p class="muted">Disputes PayPal reports for this Sandbox app (signed <code>CUSTOMER.DISPUTE.*</code> webhooks, or a read-only GET). TradeOS only <strong>shows</strong> them: it cannot submit evidence, accept, appeal, make an offer or send a message. A person acts in PayPal.</p>
+    <p class="muted">Disputes PayPal reports for this Sandbox app, from signed <code>CUSTOMER.DISPUTE.*</code> webhooks or a read-only GET. Actions stay in PayPal: evidence, acceptance, appeal, offers and messages.</p>
   </div>
   <div class="buttons">
     <form method="post" action="/disputes/sync" class="js-busy"><button class="btn primary" title="GET /v1/customer/disputes — read-only">Fetch from PayPal (read-only GET)</button></form>
