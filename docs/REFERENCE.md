@@ -428,7 +428,7 @@ Startup refuses inconsistent settings. Mount the persistent disk on the hosting 
 | `RATE_LIMIT_PER_MINUTE`, `RATE_LIMIT_PER_HOUR`, `RATE_LIMIT_GLOBAL_PER_HOUR` | no | `5`, `30`, `200` | runs that create sandbox orders (per IP / global) |
 | `RATE_LIMIT_MONEY_PER_MINUTE`, `RATE_LIMIT_MONEY_PER_HOUR`, `RATE_LIMIT_MONEY_GLOBAL_PER_HOUR` | no | `30`, `150`, `600` | separate, higher budget for the money actions (approve / decline / refund / capture) |
 | `TRADEOS_TRUST_CF_CONNECTING_IP` | no | `0` | `1` where a Cloudflare edge is really in front (render.yaml sets it for Render); off by default so the rate-limit identity cannot be forged |
-| `TRADEOS_SAFETY_AI` | no | `0` | `1` = opt-in second-layer AI safety classifier (escalate-only, fail-safe; needs `LLM_API_KEY`). See [`docs/safety-gate.md`](safety-gate.md) |
+| `TRADEOS_SAFETY_AI` | no | `0` | Off by default. `1` enables the second-layer AI safety classifier (escalate-only; needs `LLM_API_KEY`). See [`docs/safety-gate.md`](safety-gate.md) |
 | `TRADEOS_SAFETY_AI_TIMEOUT_S` | no | `8` | timeout of that classifier; on timeout or error the keyword gate's result stands |
 | `TRADEOS_MCP` | no | `1` | agent gateway at `/mcp` (see [`docs/agent-gateway.md`](agent-gateway.md)); `0` turns it off |
 | `TRADEOS_MCP_TOKEN` | no | — | when set, every `/mcp` request needs `Authorization: Bearer <token>`; never rendered |
