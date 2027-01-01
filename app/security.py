@@ -102,6 +102,12 @@ def page(title: str, message: str) -> str:
     from html import escape
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
             f'content="width=device-width, initial-scale=1"><title>{escape(title)} · TradeOS</title>'
-            f'<link rel="stylesheet" href="/static/style.css"></head><body><main class="error-page">'
-            f'<h1>{escape(title)}</h1><p>{escape(message)}</p><p><a class="btn" href="/">Back to the TradeOS dashboard</a>'
-            f'</p></main></body></html>')
+            f'<link rel="stylesheet" href="/static/style.css"></head><body>'
+            f'<div class="demo-ribbon" role="status"><strong>HACKATHON DEMO</strong><span>PayPal Sandbox</span>'
+            f'<span>No real money</span></div>'
+            f'<header class="topbar"><div class="brand"><span class="logo">TradeOS</span>'
+            f'<span class="tagline">Returns, policy checks and merchant approval</span></div>'
+            f'<nav class="mainnav" aria-label="Pages"><a href="/inbox">Inbox</a><a href="/">Cases</a>'
+            f'<a href="/queue">Queue</a><a href="/disputes">Disputes</a></nav></header>'
+            f'<main class="error-page"><h1>{escape(title)}</h1><p>{escape(message)}</p>'
+            f'<p><a class="btn" href="/">Back to the TradeOS dashboard</a></p></main></body></html>')

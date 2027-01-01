@@ -4,10 +4,10 @@
 <section class="controls">
   <div>
     <h1>Merchant queue <span class="demo-badge">{{ q.badge }}</span></h1>
-    <p class="muted">How incoming customer messages in six languages are routed. AI reads the language, Python rules decide, a human approves, PayPal proves.</p>
+    <p class="muted">Routing for customer messages in six languages, computed by the policy engine.</p>
   </div>
 </section>
-<div class="demo-banner" role="note">{{ q.badge }} — these {{ q["items"]|length }} cases are seeded examples, not real customers or orders. The customer messages and the AI's reading are canned; the routing below is computed live by the real policy engine. This page is read-only: nothing here calls PayPal, creates an order or can approve a refund. To see the real flow, run Case A on the <a href="/">Cases</a> page.</div>
+<div class="demo-banner" role="note">{{ q.badge }} — {{ q["items"]|length }} seeded examples with canned messages and AI readings. Routing is computed live. Read-only: no PayPal call, order or approval happens here. Run Case A on the <a href="/">Cases</a> page for the full flow.</div>
 <div class="qsummary" aria-label="Routing summary">
   {% for label, n, cls in q.counts %}<span class="chip {{ cls }}">{{ n }} · {{ label }}</span>{% endfor %}
 </div>
