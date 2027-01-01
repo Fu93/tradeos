@@ -6,7 +6,7 @@
   {% if imported|default(false) %}
   <p class="small muted">PayPal Sandbox confirmed this capture under the connected merchant credentials. Item and buyer details are merchant-attested.</p>
   {% else %}
-  <p class="small muted">Demo order captured in PayPal Sandbox for a buyer-agent return request.</p>
+  <p class="small muted">Demo order captured in PayPal Sandbox for a buyer-agent return request; not an imported store order.</p>
   {% endif %}
   <p>Order: <a href="/?case={{ case.id }}">{{ case.id }}</a> · Status: <strong>{{ case.status }}</strong></p>
   {% if return_pass %}
