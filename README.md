@@ -8,9 +8,9 @@ Built solo for the PayPal AI Hackathon 2026. Python, FastAPI, Jinja2.
 
 [Try the PayPal Sandbox demo](https://tradeos-s33z.onrender.com) · [CI](https://github.com/Fu93/tradeos/actions/workflows/ci.yml)
 
-Local mock walkthrough (the hosted demo above connects to PayPal Sandbox).
+Recorded on the hosted PayPal Sandbox demo: human safety review, merchant approval, a completed test refund with verified webhook, and an expired return.
 
-![TradeOS mock demo](docs/img/demo.gif)
+![TradeOS PayPal Sandbox walkthrough](docs/img/demo.gif)
 
 “The shoes are too tight” could be a refund request or a size exchange. TradeOS extracts the reason and requested action separately, verifies the refundable amount against the PayPal capture, and routes possible product hazards to human review.
 
