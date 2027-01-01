@@ -63,9 +63,22 @@ def check(base: str, chromium: str | None = None) -> None:
 
         # A mock case yields a self-contained printable evidence report.
         page.goto(base)
+        page.locator(".demo-actions > summary").click()
         page.locator('form[action="/demo/run/A"] button').click()
-        page.locator('form[action$="/approve"] button').first.wait_for()
-        page.locator('form[action$="/approve"] button').first.click()
+        approve = page.locator('form[action$="/approve"] button').first
+        approve.wait_for()
+        assert page.locator(".decision-checks li").count() == 5
+        for width, height in ((1440, 900), (1024, 900), (768, 900), (390, 844), (320, 844)):
+            page.set_viewport_size({"width": width, "height": height})
+            box = approve.bounding_box()
+            assert box and box["y"] >= 0 and box["y"] + box["height"] <= height, (width, box)
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), width
+        page.set_viewport_size({"width": 1440, "height": 900})
+        page.locator('a[href="#timeline"]').click()
+        assert page.locator("#timeline").is_visible()
+        page.locator(".evidence-disclosure").filter(has=page.locator("#timeline")).locator("summary").first.click()
+        page.evaluate("window.scrollTo(0, 0)")
+        approve.click()
         page.locator(".result-card").get_by_text("Refund COMPLETED").first.wait_for()
         case_id = page.url.split("case=", 1)[1].split("#", 1)[0]
         page.goto(f"{base}/cases/{case_id}/evidence")

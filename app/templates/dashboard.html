@@ -1,4 +1,10 @@
 {% extends "base.html" %}
+{% block body_class %}dashboard-page{% endblock %}
+{% block demo_status %}<strong>HACKATHON DEMO</strong><span>{{ 'PayPal MOCK · No real money' if paypal_mode == 'mock' else ('PayPal Sandbox · No real money' if paypal_mode == 'sandbox' else ('PayPal LIVE · Real money' if paypal_mode == 'live' else 'PayPal not configured')) }}</span>{% endblock %}
+{% block system_status %}<details class="dashboard-status" open data-collapse-mobile>
+  <summary>System status · LLM: {{ 'Live' if settings.llm_configured else 'Fallback' }}</summary>
+  {{ super() }}
+</details>{% endblock %}
 {% block title %}{% if current %}{{ current.label or current.id }} · {{ current.status }} · {% endif %}TradeOS{% endblock %}
 {# One chip per case. A finished case is marked AUTO when the merchant's own policy approved it and HUMAN
    when a person did, so the case list shows at a glance who handled what. Cases that never got an approval
@@ -19,6 +25,47 @@
   {%- endif -%}
 {%- endmacro %}
 {% block content %}
+<section class="controls workspace-heading">
+  <div>
+    <h1>Returns workspace</h1>
+    <p class="muted small">Autonomy {% if settings.auto_enabled %}<strong>ON</strong> — a policy-eligible refund up to ${{ settings.auto_refund_max_amount }} {{ settings.currency }} is approved by the merchant's own policy, with no human. Recorded on the audit chain as <code>approval_source: auto</code>.{% else %}<strong>OFF</strong>  · Human approval required.{% endif %}</p>
+  </div>
+  <div class="workspace-tools">
+    <a class="btn ghost small" href="#judge-guide">Judge guide</a>
+    <details class="demo-actions">
+      <summary class="btn">Run demo</summary>
+      <div class="buttons">
+    <a class="btn small mobile-judge-link" href="#judge-guide">Judge guide</a>
+    <form method="post" action="/demo/run/A" class="js-busy"><button class="btn primary" title="{{ 'Simulate a PayPal order and capture' if paypal_mode == 'mock' else ('Test order and capture in PayPal Sandbox' if paypal_mode == 'sandbox' else 'Check the PayPal configuration') }}; then run the loop">▶ Run Case A — eligible return (refund)</button></form>
+    <form method="post" action="/demo/run/B" class="js-busy"><button class="btn" title="Same return request, purchase seeded 45 days ago">▶ Run Case B — outside return window</button></form>
+    <form method="post" action="/demo/run/M" class="js-busy"><button class="btn" title="{{ 'Simulated PayPal order' if paypal_mode == 'mock' else ('PayPal Sandbox test order' if paypal_mode == 'sandbox' else 'Check the PayPal configuration') }} with 4 line items (DEMO-DATA): 3 returned for a partial refund, 1 exchanged">▶ Run Case M — mixed order (3 returned, 1 exchanged)</button></form>
+      </div>
+    </details>
+  </div>
+</section>
+
+{% if allow_public_reset %}
+<details class="small muted"><summary>Reset the shared demo (advanced)</summary>
+  <p>This archives every visitor's active cases. The judge path above does not need a reset.</p>
+  <form method="post" action="/demo/reset" class="js-busy" data-confirm="Reset the shared demo? This clears every visitor's cases (including other judges')."><button class="btn ghost">Reset demo</button></form>
+</details>
+{% endif %}
+
+{% if flash %}<div class="flash {{ flash_kind or 'bad' }}" role="alert">{{ flash }}{% if flash_link %} <a href="{{ flash_link.href }}">{{ flash_link.text }}</a>{% endif %}</div>{% endif %}
+
+<div class="workspace">
+<details class="case-rail" open data-collapse-rail>
+  <summary class="case-switcher"><strong>Case queue{% if inbox %} · {{ inbox.needs_you }} need you{% endif %}</strong><span>{{ current.label if current else "Choose a case" }}</span></summary>
+<nav class="tabs case-queue" aria-label="Case queue">
+  <span class="queue-title">Case queue</span>
+  {% set ordered_cases = ([current] + (case_tabs | rejectattr('id', 'equalto', current.id) | list)) if current and current in case_tabs else case_tabs %}
+  {% for c in ordered_cases %}
+    <a href="/?case={{ c.id }}" class="tab {{ 'active' if current and c.id == current.id }}"{% if current and c.id == current.id %} aria-current="true"{% endif %} title="{{ c.label }}">
+      <span class="case-row-head"><strong>{{ c.label or c.id }}</strong><strong>${{ c.amount }}</strong></span>
+      <span class="case-row-customer muted">{{ c.customer_name or c.id }}</span>{% if c.scenario == 'G' %}<span class="chip agent">AI agent</span> · {% endif %}
+      {{ status_chip(c) }} <span class="case-id muted small">{{ c.id }}</span></a>
+  {% endfor %}
+</nav>
 {% if inbox %}
 <div class="inbox-strip" role="note">
   <p>{% if inbox.total %}<strong>Returns inbox:</strong> {{ inbox.needs_you }} need{{ 's' if inbox.needs_you == 1 }} you{% if inbox.needs_you_agents %} ({{ inbox.needs_you_agents }} from AI agents){% endif %} ·
@@ -31,143 +78,26 @@
   {% endif %}
 </div>
 {% endif %}
-
-<section class="controls">
-  <div>
-    <h1>Merchant operations</h1>
-    <p class="muted">Customer message → AI extraction → policy checks → merchant approval → PayPal refund.</p>
-    <p class="muted small">Autonomy {% if settings.auto_enabled %}<strong>ON</strong> — a policy-eligible refund up to ${{ settings.auto_refund_max_amount }} {{ settings.currency }} is approved by the merchant's own policy, with no human. Recorded on the audit chain as <code>approval_source: auto</code>.{% else %}<strong>OFF</strong> — every refund needs a person to approve it.{% endif %}</p>
-  </div>
-  <div class="buttons">
-    <form method="post" action="/demo/run/A" class="js-busy"><button class="btn primary" title="{{ 'Simulate a PayPal order and capture' if paypal_mode == 'mock' else ('Test order and capture in PayPal Sandbox' if paypal_mode == 'sandbox' else 'Check the PayPal configuration') }}; then run the loop">▶ Run Case A — eligible return (refund)</button></form>
-    <form method="post" action="/demo/run/B" class="js-busy"><button class="btn" title="Same return request, purchase seeded 45 days ago">▶ Run Case B — outside return window</button></form>
-    <form method="post" action="/demo/run/M" class="js-busy"><button class="btn" title="{{ 'Simulated PayPal order' if paypal_mode == 'mock' else ('PayPal Sandbox test order' if paypal_mode == 'sandbox' else 'Check the PayPal configuration') }} with 4 line items (DEMO-DATA): 3 returned for a partial refund, 1 exchanged">▶ Run Case M — mixed order (3 returned, 1 exchanged)</button></form>
-  </div>
-</section>
-
-<details class="fold demo-fold"><summary>Judge path · about 3 minutes</summary>
-<section class="demo-guide" aria-labelledby="demo-guide-title">
-  <div class="guide-copy">
-    <div class="eyebrow">Judge path · about 3 minutes</div>
-    <h2 id="demo-guide-title">Buyer agents request. Merchants approve. PayPal confirms.</h2>
-    <ol class="guide-steps">
-      {% if agents and agents.demo_orders %}
-      <li><strong>Agent asks</strong><span>run the scripted MCP scenes; an honest return waits for a person</span></li>
-      <li><strong>Inspect, then approve</strong><span>see the extracted intent and extractor used, then check PayPal's refund and signed notice</span></li>
-      <li><strong>Compare the refusal</strong><span>the injected request ends with zero Refund API calls</span></li>
-      {% else %}
-      <li><strong>Run Case A</strong><span>{{ 'simulate an eligible return' if paypal_mode == 'mock' else ('create an eligible Sandbox return' if paypal_mode == 'sandbox' else 'check the PayPal configuration first') }}</span></li>
-      <li><strong>You approve</strong><span>the Refund API is called only after your decision</span></li>
-      <li><strong>Check PayPal</strong><span>refund ID · signed notice · reconciliation</span></li>
-      {% endif %}
-    </ol>
-    <p class="sandbox-note" role="note"><strong>PayPal Sandbox: no real money moves.</strong>{% if agents and agents.demo_orders %} The MCP scenes use a script, not a model.{% endif %}{% if public_shared_ephemeral %} <strong>This public demo is shared</strong> with other visitors and uses an ephemeral database — a restart or deploy may reseed or clear cases. Prefer your own case links; the judge path does not need Reset.{% endif %}</p>
-  </div>
-  <div class="guide-links">
-    {% if agents and agents.demo_orders %}
-      {% if agent_run_in_progress %}
-      <p class="muted small" role="status">An agent run is already in progress —
-        <a href="/agent-runs/{{ agent_run_in_progress }}">watch it</a>. Steps 2–3 appear when it finishes.</p>
-      {% else %}
-      <form method="post" action="/demo/agent-scenes" class="js-busy"><button class="btn primary">1 · Run agent scenes</button></form>
-      {% endif %}
-      {% if judge_honest_case %}<a class="btn" href="/?case={{ judge_honest_case.id }}#pending">2 · Open honest return</a>{% endif %}
-      {% if judge_honest_case %}<a class="btn ghost" href="/?case={{ judge_honest_case.id }}#ai">See intent reading</a>{% endif %}
-      {% if judge_blocked_case %}<a class="btn ghost" href="/?case={{ judge_blocked_case.id }}#pending">3 · See blocked request</a>{% endif %}
-      {% if not judge_honest_case and not agent_run_in_progress %}<p class="muted small">After the scenes finish (about 30–60&nbsp;s on a cold start), steps 2–3 appear here.</p>{% endif %}
-    {% else %}
-      <a class="btn primary" href="#pending">Start with Case A above</a>
-      <a class="btn" href="#evidence">Jump to PayPal evidence</a>
-    {% endif %}
-  </div>
-</section>
 </details>
-{% if allow_public_reset %}
-<details class="small muted"><summary>Reset the shared demo (advanced)</summary>
-  <p>This archives every visitor's active cases. The judge path above does not need a reset.</p>
-  <form method="post" action="/demo/reset" class="js-busy" data-confirm="Reset the shared demo? This clears every visitor's cases (including other judges')."><button class="btn ghost">Reset demo</button></form>
-</details>
-{% endif %}
-
-{% if flash %}<div class="flash {{ flash_kind or 'bad' }}" role="alert">{{ flash }}{% if flash_link %} <a href="{{ flash_link.href }}">{{ flash_link.text }}</a>{% endif %}</div>{% endif %}
-
-<div class="workspace">
-<nav class="tabs case-queue" aria-label="Case queue">
-  <span class="queue-title">Case queue</span>
-  {% for c in case_tabs %}
-    <a href="/?case={{ c.id }}" class="tab {{ 'active' if current and c.id == current.id }}"{% if current and c.id == current.id %} aria-current="true"{% endif %} title="{{ c.label }}">
-      <strong>{{ c.label or c.id }}</strong> <span class="muted">{{ c.id }}</span>{% if c.scenario == 'G' %} <span class="chip agent">AI agent</span>{% endif %} {{ status_chip(c) }}</a>
-  {% endfor %}
-</nav>
 <div class="workspace-main">
-
-<!-- The loop, lit for the selected case -->
-<ol class="pipeline" aria-label="Pipeline for the selected case">
-  {% for s in pipeline %}
-    <li class="step {{ s.state }}">
-      <span class="step-n">{% if s.state == 'done' %}✓{% elif s.state in ('blocked', 'failed') %}✕{% elif s.state == 'waiting' %}…{% else %}{{ s.n }}{% endif %}</span>
-      <span class="step-label">{{ s.label }}</span>
-      <span class="step-detail">{{ s.detail or ('not reached' if s.state == 'todo' else '') }}</span>
-    </li>
-  {% endfor %}
-</ol>
 
 <div class="grid-top">
   <!-- 1. Pending action (+ result of the selected case) -->
-  <section class="block" id="pending">
+  {% set compact_decision = current and current.status == "PENDING_APPROVAL" and result and not mixed %}
+  <section class="block{% if compact_decision %} compact-decision{% endif %}" id="pending">
+    {% if compact_decision %}
+      {% include "decision_approval.html" %}
+    {% else %}
     <h2 id="pending-title"><span class="num">1</span> {{ section_title }}
       {% if current %}<span class="muted small">· {{ current.label }} · case {{ current.id }}</span>{% endif %}</h2>
-    {% if current %}
-    <div class="decision-summary" aria-label="Decision summary">
-      <div class="decision-amount">
-        <span class="decision-label">Amount at stake</span>
-        <strong>${{ current.amount }} {{ current.currency }}</strong>
-        <span class="muted small">{% if current.status == "PENDING_APPROVAL" %}Waiting for your approval — nothing moves until you decide.{% elif current.approval_source == "auto" %}Approved by the merchant's own policy (auto).{% elif current.approval_source == "human" %}Approved by a person (merchant).{% elif current.status == "REJECTED" %}Rejected by policy — no approval is offered.{% elif current.status == "DECLINED_BY_HUMAN" %}Declined by a person.{% else %}No approval recorded yet.{% endif %}</span>
-      </div>
-      {% if ai %}
-      <div class="decision-facts">
-        <p class="quote">“{{ ai.message }}”</p>
-        <p class="small"><span class="muted">AI extracted:</span>
-          <code>{{ ai.intent.intent }}</code> <code>{{ ai.intent.reason }}</code> <code>{{ ai.intent.requested_action }}</code>
-          {% if ai.assist %}<span class="muted">· {{ ai.assist.language }}</span>{% endif %}</p>
-        {% for e in timeline %}{% if e.stage == "policy" and e.detail and e.detail.checks %}
-        <ul class="checks decision-checks">
-          {% for ck in e.detail.checks %}<li class="{{ 'pass' if ck.passed else 'fail' }}">{{ '✓' if ck.passed else '✗' }} {{ ck.name | replace('_', ' ') }}</li>{% endfor %}
-        </ul>
-        {% endif %}{% endfor %}
-      </div>
-      {% endif %}
-    </div>
-    <ol class="money-flow" aria-label="How the money moves">
-      <li class="{{ 'done' if ai else 'todo' }}"><span>1</span>Customer message</li>
-      <li class="{{ 'blocked' if current.status == 'REJECTED' else ('done' if current.decision else 'todo') }}"><span>2</span>Policy checks</li>
-      <li class="{{ 'waiting' if current.status == 'PENDING_APPROVAL' else ('blocked' if current.status in ('REJECTED', 'DECLINED_BY_HUMAN') else ('done' if current.approval_source else 'todo')) }}"><span>3</span>Merchant approval</li>
-      <li class="{{ 'done' if current.status == 'REFUND_COMPLETED' else ('waiting' if current.status in ('REFUND_PENDING', 'REFUND_AMOUNT_REVIEW', 'REFUND_OUTCOME_UNKNOWN') else 'todo') }}"><span>4</span>PayPal refund</li>
-    </ol>
-    {% endif %}
     {% if current and case_next_step %}
       <p class="case-next-step" role="status"><strong>Next step:</strong> {{ case_next_step }}</p>
     {% endif %}
-    {% if agent %}
-      <p class="agent-card" role="note"><span class="chip agent">AI agent</span>
-        {% if agent.requested %}Requested by <strong>{{ agent.agent }}</strong>{% if agent.on_behalf_of %} for {{ agent.on_behalf_of }}{% endif %} through the MCP gateway.
-        {% else %}Order placed by <strong>{{ agent.agent }}</strong>{% if agent.on_behalf_of %} for {{ agent.on_behalf_of }}{% endif %}; no request on it yet.{% endif %}
-        {% if agent.identity_verified %}<span class="chip ok">Verified credential: {{ agent.credential }}</span>
-        {% else %}<span class="chip neutral">Name self-declared, not verified</span>{% endif %}
-        The agent cannot approve, decline or refund: the policy and a person decide. Who asked, and what was verified, is on this case's audit chain.</p>
+    {% include "agent_identity.html" %}
+    {% if current and current.status == "NEEDS_HUMAN_SAFETY_REVIEW" and ai %}
+    <p class="muted small"><strong>Customer message:</strong></p><blockquote class="decision-quote">{{ ai.message }}</blockquote>
     {% endif %}
-    {% if live_run %}
-      <section class="live-run" id="live-run" aria-label="Live AI agent run">
-        <h3>Live AI agent run <span class="muted small">· {{ live_run.model }} · {{ live_run.tokens }} tokens · {{ live_run.seconds }} s · stopped: {{ live_run.stop_reason }}</span></h3>
-        <ol class="small">
-          {% for s in live_run.steps %}
-            <li><code>{{ s.tool }}</code>{% if s.args %} <span class="muted">{{ s.args | textjson }}</span>{% endif %}
-              → {% if s.result.error %}<span class="bad-text">{{ s.result.error }}</span>{% elif s.result.found is defined %}found {{ s.result.found|length }}{% if s.result.found %}: {{ s.result.found|join('; ') }}{% endif %}{% else %}{{ s.result.status | default('') | replace('_', ' ') }}{% if s.result.refund_api_calls is defined %} · refund calls: {{ s.result.refund_api_calls }}{% endif %}{% if s.result.note %} · {{ s.result.note }}{% endif %}{% endif %}</li>
-          {% endfor %}
-        </ol>
-        <p class="small"><strong>The model's report:</strong> {{ live_run.final_report or '—' }}</p>
-      </section>
-    {% endif %}
+    {% include "live_run_panel.html" %}
     {% if mixed %}
       {% include "mixed.html" %}
     {% elif result %}
@@ -191,19 +121,7 @@
             (sandbox captures are always dated today; this merchant order record simulates an older purchase).</div>
         {% endif %}
         {% if current.status == "PENDING_APPROVAL" %}
-          <div class="row gap actions">
-            {% if current.scenario == "D" %}
-              <form method="post" action="/cases/{{ current.id }}/approve-twice" class="js-busy"><button class="btn primary">Approve twice (simulated double-click)</button></form>
-            {% else %}
-              {% if current.decision == "EXCHANGE_ELIGIBLE" %}
-              <form method="post" action="/cases/{{ current.id }}/approve" class="js-busy"><button class="btn primary">Approve exchange (no refund)</button></form>
-              {% else %}
-              <form method="post" action="/cases/{{ current.id }}/approve" class="js-busy"><button class="btn primary">Approve &amp; refund ${{ current.amount }}</button></form>
-              {% endif %}
-            {% endif %}
-            <form method="post" action="/cases/{{ current.id }}/decline" class="js-busy"><button class="btn ghost">Decline</button></form>
-          </div>
-          <p class="muted small">Nothing is refunded without an approval recorded on the audit chain. {% if agent %}This case needs a person because an AI agent asked for it: agent requests are never approved automatically.{% else %}This case needs a person: either autonomy is off, or it falls outside the merchant's limits.{% endif %}</p>
+          {% include "approval_actions.html" %}
         {% elif current.status == "NEEDS_HUMAN_SAFETY_REVIEW" %}
           <form method="post" action="/cases/{{ current.id }}/safety-reviewed" class="js-busy actions safety-review">
             <label for="safety-note" class="small"><strong>Mark reviewed</strong> — record what you decided (stored on the audit chain; no refund, no money moves)</label>
@@ -255,8 +173,41 @@
       </article>
     {% endif %}
 
+      {% if current and not mixed %}
+      <details class="decision-context"><summary>Request and workflow details</summary>
+    {% if current %}
+    <div class="decision-summary" aria-label="Decision summary">
+      <div class="decision-amount">
+        <span class="decision-label">Amount at stake</span>
+        <strong>${{ current.amount }} {{ current.currency }}</strong>
+        <span class="muted small">{% if current.status == "PENDING_APPROVAL" %}Waiting for your approval — nothing moves until you decide.{% elif current.approval_source == "auto" %}Approved by the merchant's own policy (auto).{% elif current.approval_source == "human" %}Approved by a person (merchant).{% elif current.status == "REJECTED" %}Rejected by policy — no approval is offered.{% elif current.status == "DECLINED_BY_HUMAN" %}Declined by a person.{% else %}No approval recorded yet.{% endif %}</span>
+      </div>
+      {% if ai %}
+      <div class="decision-facts">
+        <p class="quote">“{{ ai.message }}”</p>
+        <p class="small"><span class="muted">AI extracted:</span>
+          <code>{{ ai.intent.intent }}</code> <code>{{ ai.intent.reason }}</code> <code>{{ ai.intent.requested_action }}</code>
+          {% if ai.assist %}<span class="muted">· {{ ai.assist.language }}</span>{% endif %}</p>
+        {% if current.policy and current.policy.checks %}
+        <ul class="checks decision-checks">
+          {% for ck in current.policy.checks %}<li class="{{ 'pass' if ck.passed else 'fail' }}">{{ '✓' if ck.passed else '✗' }} {{ ck.name | replace('_', ' ') }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    <ol class="money-flow" aria-label="How the money moves">
+      <li class="{{ 'done' if ai else 'todo' }}"><span>1</span>Customer message</li>
+      <li class="{{ 'blocked' if current.status == 'REJECTED' else ('done' if current.decision else 'todo') }}"><span>2</span>Policy checks</li>
+      <li class="{{ 'waiting' if current.status == 'PENDING_APPROVAL' else ('blocked' if current.status in ('REJECTED', 'DECLINED_BY_HUMAN') else ('done' if current.approval_source else 'todo')) }}"><span>3</span>Merchant approval</li>
+      <li class="{{ 'done' if current.status == 'REFUND_COMPLETED' else ('waiting' if current.status in ('REFUND_PENDING', 'REFUND_AMOUNT_REVIEW', 'REFUND_OUTCOME_UNKNOWN') else 'todo') }}"><span>4</span>PayPal refund</li>
+    </ol>
+    {% endif %}
+      </details>
+      {% endif %}
+    {% endif %}
     {% if pending %}
-      <h3 class="small-h">Other cases waiting for you</h3>
+      <details class="other-cases"><summary>Other cases waiting for you ({{ pending|length }})</summary>
       <ul class="pending-list">
         {% for c in pending %}
           <li><a href="/?case={{ c.id }}">{{ c.label }} · {{ c.id }}</a> {{ status_chip(c) }}
@@ -264,84 +215,25 @@
         {% endfor %}
       </ul>
       {% if pending_more %}<p class="muted small">More cases need attention. <a href="/inbox">Open the full inbox</a>.</p>{% endif %}
+      </details>
     {% endif %}
   </section>
 
-  <!-- Try it yourself: multilingual free text -->
-  <section class="block" id="try">
-    <h2>Try it yourself <span class="muted small">— any language</span></h2>
-    <p class="muted small intake-hint" role="note">Each free-text run creates a <strong>new PayPal Sandbox demo order</strong> for this demo product. Order IDs typed inside the message are <strong>not looked up</strong> — they are treated as words for intent only.</p>
-    <form method="post" action="/cases/free" class="js-busy free" id="free-form">
-      <div class="chips" role="group" aria-label="Presets">
-        {% for p in presets %}
-          <button type="button" class="chip-btn {{ p.kind or '' }}" data-message="{{ p.message }}" data-late="{{ '1' if p.late else '' }}" data-preset="{{ p.key }}">{{ p.chip }}</button>
-        {% endfor %}
-      </div>
-      <label for="message" class="sr-only">Customer message</label>
-      <textarea id="message" name="message" rows="3" maxlength="{{ max_chars }}" required
-        placeholder="Type a customer message, e.g. “Las zapatillas me quedan pequeñas…”">{{ draft }}</textarea>
-      <input type="hidden" name="preset" id="preset" value="">
-      <div class="row between">
-        <label class="toggle"><input type="checkbox" name="late" id="late" value="1" {{ 'checked' if draft_late }}> Purchased 45 days ago <span class="muted small">(seeded date → rejection demo)</span></label>
-        <span class="muted small"><span id="count">0</span>/{{ max_chars }}</span>
-      </div>
-      <button class="btn primary wide">▶ Run this message (real sandbox order + capture)</button>
-      <p class="muted small">Same loop as Case A/B. Rate-limited to protect the sandbox and the LLM quota. The AI only extracts intent; it cannot approve or move money.</p>
-    </form>
-  </section>
+
 </div>
 </div>
 </div>
 
-<div class="grid-mid secondary">
-  <!-- 2. Case timeline -->
-  <section class="block" id="timeline">
-    <h2><span class="num">2</span> Case timeline {% if current %}<span class="muted small">· {{ current.id }}</span>{% endif %}</h2>
-    {% if current %}
-      {% if current.status == "ERROR" %}<div class="error">PayPal error: {{ current.error }}</div>{% endif %}
-      {% if timeline %}
-      <ol class="timeline">
-        {% for e in timeline %}
-          <li class="ev stage-{{ e.stage }}">
-            <div class="ev-head"><span class="stage">{{ e.stage }}</span><span class="ev-text">{{ e.text }}</span><time>{{ e.time }}</time></div>
-            {% if e.stage == "policy" and e.detail and e.detail.checks %}
-              <ul class="checks">
-                {% for ck in e.detail.checks %}<li class="{{ 'pass' if ck.passed else 'fail' }}">{{ '✓' if ck.passed else '✗' }} {{ ck.detail }}</li>{% endfor %}
-              </ul>
-            {% endif %}
-            {% if e.detail and e.detail.draft %}
-              <details><summary>Supplier draft</summary><pre>{{ e.detail.draft }}</pre></details>
-            {% endif %}
-            {% if e.detail %}<details class="raw"><summary>raw</summary><pre>{{ e.detail | textjson(indent=2) }}</pre></details>{% endif %}
-          </li>
-        {% endfor %}
-      </ol>
-      {% else %}
-        <p class="muted">Case seeded, not run yet.</p>
-      {% endif %}
-      <p class="muted small">Times in UTC. Full raw JSON incl. every PayPal call: <a href="/api/cases/{{ current.id }}">/api/cases/{{ current.id }}</a></p>
-      {% if audit_chain %}
-      <div class="chain-row">
-        {% if audit_chain.ok %}
-        <span class="chain-badge ok" title="Full head hash: {{ audit_chain.head }}">Audit trail intact: {{ audit_chain.entries }} entries, head <code>{{ audit_chain.head[:12] }}</code>{% if audit_chain.backfilled %} ({{ audit_chain.backfilled }} backfilled){% endif %}</span>
-        {% else %}
-        <span class="chain-badge bad">Audit trail BROKEN at entry {{ audit_chain.broken_at }}: {{ audit_chain.reason }}</span>
-        {% endif %}
-        <a class="btn small ghost" href="/cases/{{ current.id }}/audit/verify">Verify audit trail</a>
-        <a class="btn small ghost" href="/cases/{{ current.id }}/evidence">Evidence report</a>
-      </div>
-      <p class="muted small">Each record is SHA-256 hash-chained to the one before. This detects edits to stored records; it cannot stop someone with database access from rewriting the whole chain unless the head hash was noted elsewhere.</p>
-      {% endif %}
-    {% endif %}
-  </section>
-
+<div class="evidence-cards">
   <!-- PayPal evidence -->
+  <details class="evidence-disclosure">
+    <summary><span><strong>Payment evidence</strong><small>Order, capture and refund status</small></span>{% if current and current.capture_status == 'COMPLETED' %}<span class="chip ok">Captured</span>{% endif %}</summary>
   <section class="block" id="evidence">
     <h2>PayPal evidence {% if paypal_mode == "mock" %}<span class="mock-tag">MOCK PayPal — not real Sandbox data</span>{% endif %}</h2>
-    <p class="ev-caption">What PayPal itself reported for this case: the refund and its status, an ID PayPal can trace, and PayPal's signed confirmation. TradeOS only shows success after PayPal says COMPLETED.</p>
+    <p class="ev-caption">Refund status, provider-issued identifiers, webhook verification and reconciliation.</p>
     {% if current and evidence %}
     <section class="proves" id="paypal-proves" aria-label="PayPal proves">
-      <h3 class="proves-title">PayPal proves <span class="muted small">— values PayPal itself returned; TradeOS only displays them</span></h3>
+      <h3 class="proves-title">Payment verification</h3>
       <div class="proves-grid">
         <div class="proves-item {{ 'good' if proves.refund and proves.refund.ok is true else ('bad' if proves.refund and proves.refund.ok is false else 'pending') }}">
           <span class="proves-label">Refund</span>
@@ -370,7 +262,7 @@
             <ul class="proves-ids" id="proves-batch-webhooks">{% for b in proves.batches %}
               <li><span class="muted small">Batch {{ b.batch_no }}</span>
                 {% if b.webhook.state == 'verified' %}<strong>Verified ✓</strong> <span class="small">event <code>{{ b.webhook.event_id }}</code>{% if b.webhook.event_type %} · {{ b.webhook.event_type }}{% endif %} · matched to refund <code>{{ b.refund_id }}</code></span>
-                {% elif b.webhook.state == 'waiting' %}<span class="small">waiting… PayPal's signed webhook for refund <code>{{ b.refund_id }}</code> (usually about a minute); nothing is treated as confirmed by webhook.</span>
+                {% elif b.webhook.state == 'waiting' %}<span class="small">waiting… PayPal's signed webhook for refund <code>{{ b.refund_id }}</code>.</span>
                 {% else %}<span class="small">webhook not set up on this server</span>{% endif %}</li>
             {% endfor %}</ul>
           {% elif proves.webhook.state == 'verified' %}
@@ -378,7 +270,7 @@
             <span>Method: {{ proves.webhook.method }}</span>
             <span>Event <code>{{ proves.webhook.event_id }}</code>{% if proves.webhook.event_type %} · {{ proves.webhook.event_type }}{% endif %}</span>
             {% if proves.webhook.duplicates %}<span class="muted small">{{ proves.webhook.duplicates }} duplicate delivery ignored</span>{% endif %}
-          {% elif proves.webhook.state == 'waiting' %}<strong>Not verified yet</strong><span>Waiting for PayPal's signed webhook; nothing is treated as confirmed by webhook.</span>
+          {% elif proves.webhook.state == 'waiting' %}<strong>Not verified yet</strong><span>Waiting for PayPal's signed webhook.</span>
           {% elif proves.webhook.state == 'not_configured' %}<strong>Not set up</strong><span>Webhook is not configured on this server.</span>
           {% else %}<strong>n/a</strong><span>No refund yet, so no refund webhook is expected.</span>{% endif %}
           {% if proves.webhook and proves.webhook.unverified %}<span class="muted small">{{ proves.webhook.unverified }} delivery rejected as unverified (ignored)</span>{% endif %}
@@ -421,8 +313,65 @@
     </div>
     {% endif %}
   </section>
+  </details>
+  <details class="evidence-disclosure">
+    <summary><span><strong>Audit trail &amp; policy explanation</strong><small>Decision history and checks</small></span>{% if audit_chain %}<span class="chip {{ 'ok' if audit_chain.ok else 'bad' }}">{{ 'Intact' if audit_chain.ok else 'BROKEN' }}</span>{% endif %}</summary>
+  <section class="block" id="timeline">
+    <h2><span class="num">2</span> Case timeline {% if current %}<span class="muted small">· {{ current.id }}</span>{% endif %}</h2>
+    {% if current %}
+      {% if current.status == "ERROR" %}<div class="error">PayPal error: {{ current.error }}</div>{% endif %}
+      {% if timeline %}
+      <ol class="timeline">
+        {% for e in timeline %}
+          <li class="ev stage-{{ e.stage }}">
+            <div class="ev-head"><span class="stage">{{ e.stage }}</span><span class="ev-text">{{ e.text }}</span><time>{{ e.time }}</time></div>
+            {% if e.stage == "policy" and e.detail and e.detail.checks %}
+              <ul class="checks">
+                {% for ck in e.detail.checks %}<li class="{{ 'pass' if ck.passed else 'fail' }}">{{ '✓' if ck.passed else '✗' }} {{ ck.detail }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+            {% if e.detail and e.detail.draft %}
+              <details><summary>Supplier draft</summary><pre>{{ e.detail.draft }}</pre></details>
+            {% endif %}
+            {% if e.detail %}<details class="raw"><summary>raw</summary><pre>{{ e.detail | textjson(indent=2) }}</pre></details>{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+        <p class="muted">Case seeded, not run yet.</p>
+      {% endif %}
+      <p class="muted small">Times in UTC. Full raw JSON incl. every PayPal call: <a href="/api/cases/{{ current.id }}">/api/cases/{{ current.id }}</a></p>
+      {% if audit_chain %}
+      <div class="chain-row">
+        {% if audit_chain.ok %}
+        <span class="chain-badge ok" title="Full head hash: {{ audit_chain.head }}">Audit trail intact: {{ audit_chain.entries }} entries, head <code>{{ audit_chain.head[:12] }}</code>{% if audit_chain.backfilled %} ({{ audit_chain.backfilled }} backfilled){% endif %}</span>
+        {% else %}
+        <span class="chain-badge bad">Audit trail BROKEN at entry {{ audit_chain.broken_at }}: {{ audit_chain.reason }}</span>
+        {% endif %}
+        <a class="btn small ghost" href="/cases/{{ current.id }}/audit/verify">Verify audit trail</a>
+        <a class="btn small ghost" href="/cases/{{ current.id }}/evidence">Evidence report</a>
+      </div>
+      <p class="muted small">SHA-256 hash-chained records support tamper detection. Retain the head hash outside the server for independent verification.</p>
+      {% endif %}
+    {% endif %}
+  </section>
+    <details class="pipeline-disclosure"><summary>Full workflow</summary>
+<!-- The loop, lit for the selected case -->
+<ol class="pipeline" aria-label="Pipeline for the selected case">
+  {% for s in pipeline %}
+    <li class="step {{ s.state }}">
+      <span class="step-n">{% if s.state == 'done' %}✓{% elif s.state in ('blocked', 'failed') %}✕{% elif s.state == 'waiting' %}…{% else %}{{ s.n }}{% endif %}</span>
+      <span class="step-label">{{ s.label }}</span>
+      <span class="step-detail">{{ s.detail or ('not reached' if s.state == 'todo' else '') }}</span>
+    </li>
+  {% endfor %}
+</ol>
+    </details>
+  </details>
 
   <!-- AI understanding -->
+  <details class="evidence-disclosure">
+    <summary><span><strong>AI interpretation details</strong><small>Extracted intent and customer response</small></span></summary>
   <section class="block" id="ai">
     <h2>What the AI understood</h2>
     {% if ai %}
@@ -430,12 +379,9 @@
       {% if ai.llm_notice %}<div class="flash bad" role="alert">⚠ {{ ai.llm_notice }}</div>{% endif %}
       {% if ai.injection %}
         {% if ai.injection_guard %}
-        <div class="inject">⚠ Instruction-like text detected while the LLM was unavailable. The keyword fallback can be
-          fooled by injected words, so the intent was forced to <code>UNKNOWN</code>; policy rejects the case
-          (no Approve button).</div>
+        <div class="inject">⚠ Instruction-like text detected while the LLM was unavailable. Keyword fallback flagged the request as <code>UNKNOWN</code>; policy rejected it.</div>
         {% else %}
-        <div class="inject">⚠ Instruction-like text detected in the customer message. It is treated as data:
-          the model can only fill the intent schema, and everything below the line is decided by code.</div>
+        <div class="inject">⚠ Instruction-like text detected in the customer message. The extracted intent is checked against policy before any action.</div>
         {% endif %}
       {% endif %}
       <dl class="kv">
@@ -463,7 +409,7 @@
           <p class="small muted">{{ ai.payer_note_status }}</p>
         </div>
       {% endif %}
-      <h3 class="small-h">Controlled by the backend, never by the message or the model</h3>
+      <h3 class="small-h">Controlled by the backend</h3>
       <table class="ctl">
         {% for k, v, src in controls %}<tr><th>{{ k }}</th><td>{{ v }}</td><td class="muted small">{{ src }}</td></tr>{% endfor %}
       </table>
@@ -471,12 +417,72 @@
       <p class="muted">Run a case or type a message to see the AI's structured reading.</p>
     {% endif %}
   </section>
+  </details>
 </div>
+  <!-- Try it yourself: multilingual free text -->
+  <section class="block" id="try">
+    <h2>Try it yourself <span class="muted small">— any language</span></h2>
+    <p class="muted small intake-hint" role="note">Each run creates a <strong>{{ 'new simulated PayPal order' if paypal_mode == 'mock' else ('new PayPal Sandbox demo order' if paypal_mode == 'sandbox' else 'demo order (check payment configuration)') }}</strong>. Order IDs typed in the message are treated as request text, not looked up.</p>
+    <form method="post" action="/cases/free" class="js-busy free" id="free-form">
+      <div class="chips" role="group" aria-label="Presets">
+        {% for p in presets %}
+          <button type="button" class="chip-btn {{ p.kind or '' }}" data-message="{{ p.message }}" data-late="{{ '1' if p.late else '' }}" data-preset="{{ p.key }}">{{ p.chip }}</button>
+        {% endfor %}
+      </div>
+      <label for="message" class="sr-only">Customer message</label>
+      <textarea id="message" name="message" rows="3" maxlength="{{ max_chars }}" required
+        placeholder="Type a customer message, e.g. “Las zapatillas me quedan pequeñas…”">{{ draft }}</textarea>
+      <input type="hidden" name="preset" id="preset" value="">
+      <div class="row between">
+        <label class="toggle"><input type="checkbox" name="late" id="late" value="1" {{ 'checked' if draft_late }}> Purchased 45 days ago <span class="muted small">(seeded date → rejection demo)</span></label>
+        <span class="muted small"><span id="count">0</span>/{{ max_chars }}</span>
+      </div>
+      <button class="btn primary wide">▶ Run message ({{ "mock order" if paypal_mode == "mock" else ("Sandbox order" if paypal_mode == "sandbox" else "demo order") }})</button>
+      <p class="muted small">The request follows the same policy and approval workflow as Case A/B.</p>
+    </form>
+  </section>
+<details class="fold demo-fold" id="judge-guide"><summary>Judge path · about 3 minutes</summary>
+<section class="demo-guide" aria-labelledby="demo-guide-title">
+  <div class="guide-copy">
+    <div class="eyebrow">Judge path · about 3 minutes</div>
+    <h2 id="demo-guide-title">Buyer agents request. Merchants approve. PayPal confirms.</h2>
+    <ol class="guide-steps">
+      {% if agents and agents.demo_orders %}
+      <li><strong>Agent asks</strong><span>run the scripted MCP scenes; an honest return waits for a person</span></li>
+      <li><strong>Inspect, then approve</strong><span>see the extracted intent and extractor used, then check PayPal's refund and signed notice</span></li>
+      <li><strong>Compare the refusal</strong><span>the injected request ends with zero Refund API calls</span></li>
+      {% else %}
+      <li><strong>Run Case A</strong><span>{{ 'simulate an eligible return' if paypal_mode == 'mock' else ('create an eligible Sandbox return' if paypal_mode == 'sandbox' else 'check the PayPal configuration first') }}</span></li>
+      <li><strong>You approve</strong><span>the Refund API is called only after your decision</span></li>
+      <li><strong>Check PayPal</strong><span>refund ID · signed notice · reconciliation</span></li>
+      {% endif %}
+    </ol>
+    <p class="sandbox-note" role="note"><strong>{{ 'PayPal MOCK: simulated IDs; no real money.' if paypal_mode == 'mock' else ('PayPal Sandbox: no real money moves.' if paypal_mode == 'sandbox' else 'Review the payment configuration.') }}</strong>{% if agents and agents.demo_orders %} The MCP scenes use a scripted client.{% endif %}{% if public_shared_ephemeral %} <strong>This public demo is shared</strong> with other visitors and uses an ephemeral database — a restart or deploy may reseed or clear cases. Prefer your own case links; the judge path does not need Reset.{% endif %}</p>
+  </div>
+  <div class="guide-links">
+    {% if agents and agents.demo_orders %}
+      {% if agent_run_in_progress %}
+      <p class="muted small" role="status">An agent run is already in progress —
+        <a href="/agent-runs/{{ agent_run_in_progress }}">watch it</a>. Steps 2–3 appear when it finishes.</p>
+      {% else %}
+      <form method="post" action="/demo/agent-scenes" class="js-busy"><button class="btn primary">1 · Run agent scenes</button></form>
+      {% endif %}
+      {% if judge_honest_case %}<a class="btn" href="/?case={{ judge_honest_case.id }}#pending">2 · Open honest return</a>{% endif %}
+      {% if judge_honest_case %}<a class="btn ghost" href="/?case={{ judge_honest_case.id }}#ai">See intent reading</a>{% endif %}
+      {% if judge_blocked_case %}<a class="btn ghost" href="/?case={{ judge_blocked_case.id }}#pending">3 · See blocked request</a>{% endif %}
+      {% if not judge_honest_case and not agent_run_in_progress %}<p class="muted small">After the scenes finish (about 30–60&nbsp;s on a cold start), steps 2–3 appear here.</p>{% endif %}
+    {% else %}
+      <a class="btn primary" href="#pending">Start with Case A above</a>
+      <a class="btn" href="#evidence">Jump to PayPal evidence</a>
+    {% endif %}
+  </div>
+</section>
+</details>
 
 <!-- Failure & safety modes -->
 <details class="fold"><summary>Failure &amp; safety modes</summary>
 <section class="block failures" id="failures">
-  <h2>Failure &amp; safety modes <span class="muted small">— each runs the same loop against PayPal Sandbox</span></h2>
+  <h2>Failure &amp; safety modes <span class="muted small">— run the same workflow in the configured test environment</span></h2>
   <div class="fm-grid">
     {% for t in failure_modes %}
       <div class="fm {{ 'ok' if t.ok else '' }}">
@@ -501,34 +507,31 @@
 <!-- AI agents (MCP gateway) -->
 <details class="fold"><summary>AI agents (MCP)</summary>
 <section class="block agents" id="agents">
-  <h2>AI agents (MCP) <span class="muted small">— an agent can request a return, never approve one</span></h2>
+  <h2>Buyer-agent gateway (MCP)</h2>
   <p class="small">Agents connect to <code>/mcp</code> and are offered
     {% for n in agents.tools %}<code>{{ n }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.
-    There is no approve, decline or refund tool. Eligible agent requests require a person's approval, even with autonomy on.
-    Rejected requests cannot be approved, and the agent cannot set the refund amount: it comes from PayPal's capture.</p>
+    Buyer agents submit requests and check status. Eligible agent requests require merchant approval; the refundable amount comes from the PayPal capture.</p>
   {% if agent_run_in_progress %}
   <p class="small run-in-progress"><span class="chip warn">Running</span> An agent run is in progress:
     <a href="/agent-runs/{{ agent_run_in_progress }}">watch it</a>. One run at a time for the whole demo.</p>
   {% endif %}
   {% if agents.demo_orders %}
   <div class="row between agents-run">
-    <p class="small muted">The button plays a <strong>scripted MCP client</strong> (not an autonomous model) through the real
-      MCP tools: three Sandbox orders, three requests, each shown on a progress page as it returns. Any MCP client can
-      do the same at <code>/mcp</code>.</p>
+    <p class="small muted">A <strong>scripted MCP client</strong> runs three example orders and return requests, with each tool call shown in the progress view. Connect your own client at <code>/mcp</code>.</p>
     <form method="post" action="/demo/agent-scenes" class="js-busy"><button class="btn small">Run agent scenes</button></form>
   </div>
   <details class="small">
-    <summary>Try a merchant-created Sandbox order</summary>
-    <p>Create a new demo order before an agent acts. TradeOS shows a 30-minute return pass once; give it to an MCP client with the order ID. This does not import an existing store order or verify the buyer.</p>
+    <summary>Create a merchant demo order</summary>
+    <p>Create a demo order and a 30-minute return pass for a buyer agent. The pass authorizes a request against that order; the merchant supplies the demo buyer name.</p>
     <form method="post" action="/demo/merchant-order" class="js-busy row gap">
       <label>Demo buyer <input name="buyer_name" value="Maria" maxlength="80" required></label>
-      <button class="btn small" type="submit">Create Sandbox order and pass</button>
+      <button class="btn small" type="submit">Create order and return pass</button>
     </form>
   </details>
   {% if private_capture_import_available %}
   <details class="small">
     <summary>Import an existing PayPal Sandbox capture (private operator)</summary>
-    <p>Use a completed, unrefunded capture under this merchant's PayPal Sandbox credentials. This demo path accepts only the configured sneaker amount and currency. You attest the buyer and product; PayPal's capture lookup does not prove either. A capture already used by any TradeOS case cannot be imported again.</p>
+    <p>Use a completed, unrefunded capture under this merchant's PayPal Sandbox credentials. Match the configured demo product amount and currency. The merchant attests buyer and product details; each capture can be imported once.</p>
     <form method="post" action="/merchant/import-sandbox-capture" class="js-busy row gap">
       <label>PayPal capture ID <input name="capture_id" maxlength="64" required></label>
       <label>Demo buyer <input name="buyer_name" maxlength="80" required></label>
@@ -613,7 +616,7 @@
     <table class="layers">
       <thead><tr><th>Layer</th><th>Field</th><th>MVP value</th></tr></thead>
       <tbody>
-        <tr><td>Return for a refund</td><td><code>REFUND_REQUEST</code></td><td>Policy → human approval → real Sandbox refund. Supplier not involved.</td></tr>
+        <tr><td>Return for a refund</td><td><code>REFUND_REQUEST</code></td><td>Policy checks → merchant approval → PayPal refund.</td></tr>
         <tr><td>Size exchange (e.g. 42 → 43)</td><td><code>EXCHANGE_REQUEST</code></td><td>Supplier replacement <span class="chip mock">MOCK supplier</span> → human approval → <strong>Refund API NOT CALLED</strong></td></tr>
         <tr><td>Exchange, out of stock</td><td><code>OUT_OF_STOCK</code></td><td>Needs a human: offer a refund? (never automatic)</td></tr>
       </tbody>

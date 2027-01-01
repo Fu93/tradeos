@@ -8,10 +8,10 @@
   <link rel="stylesheet" href="/static/style.css">
   {% block head %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
   <a class="skip-link" href="#main">Skip to main content</a>
   <div class="demo-ribbon" role="status">
-    <strong>HACKATHON DEMO</strong><span>PayPal Sandbox</span><span>No real money</span>
+    {% block demo_status %}<strong>HACKATHON DEMO</strong><span>{{ "PayPal MOCK · No real money" if paypal_mode == "mock" else ("PayPal Sandbox · No real money" if paypal_mode == "sandbox" else ("PayPal LIVE · Real money" if paypal_mode == "live" else "PayPal not configured")) }}</span>{% endblock %}
   </div>
   <header class="topbar">
     <div class="brand">
@@ -19,7 +19,7 @@
       <span class="tagline">Returns, policy checks and merchant approval</span>
     </div>
     <nav class="mainnav" aria-label="Pages"><a href="/inbox">Inbox</a><a href="/">Cases</a><a href="/queue">Queue</a><a href="/disputes">Disputes</a></nav>
-    <p class="status-line" aria-label="System status">
+    {% block system_status %}<p class="status-line" aria-label="System status">
       {% if paypal_mode == "sandbox" %}
         <span class="status-item ok" title="{{ settings.paypal_base_url }}">PayPal: Sandbox (live API)</span>
       {% elif paypal_mode == "mock" %}
@@ -33,11 +33,11 @@
       {% if settings.db_path.startswith('/tmp') %}
         <span class="status-item warn" title="SQLite lives in /tmp on this server and is wiped on restart or redeploy. Audit trails do not survive a deploy.">Persistence: ephemeral</span>
       {% endif %}
-    </p>
+    </p>{% endblock %}
   </header>
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
   <footer class="footer">
-    PayPal AI Hackathon · Sandbox only · <a href="/api/docs">API</a>
+    PayPal AI Hackathon · <a href="/api/docs">API</a>
     {% if settings.db_path.startswith('/tmp') %}· <span class="muted">Demo data is ephemeral (wiped on restart or redeploy)</span>{% endif %}
   </footer>
   {% block scripts %}{% endblock %}

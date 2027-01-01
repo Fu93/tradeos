@@ -60,7 +60,7 @@ def test_one_click_fills_the_inbox_with_five_real_requests(site):
     assert summary["total"] == 5 and summary["agents"] == 3 and summary["needs_you"] == 2
     assert summary["agent_approved"] == 0 and paypal.refund_capture.call_count == 0  # nobody approved anything
     page = client.get(f"/agent-runs/{run['id']}").text
-    assert "Filling the demo inbox" in page and 'href="/inbox"' in page and "a script, not a model" in page
+    assert "Filling the demo inbox" in page and 'href="/inbox"' in page and "a scripted MCP client" in page
     assert 'action="/demo/fill-inbox"' not in client.get("/inbox").text  # no fill offer once there are requests
 
 

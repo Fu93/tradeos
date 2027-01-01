@@ -139,7 +139,9 @@ def test_section_title_follows_state(status, expected):
 def test_dashboard_heading_goes_from_pending_to_result(settings):
     client, _, wf = make_app(settings)
     cid = case_from(client.post("/demo/run/A", follow_redirects=False))
-    assert "</span> Pending action" in client.get(f"/?case={cid}").text
+    pending = client.get(f"/?case={cid}").text
+    assert "Refund for item not as described" in pending and "Awaiting approval" in pending
+    assert f'action="/cases/{cid}/approve"' in pending
     client.post(f"/cases/{cid}/approve", follow_redirects=False)
     html = client.get(f"/?case={cid}").text
     assert "</span> Result: refund completed" in html and "</span> Pending action" not in html

@@ -32,7 +32,7 @@ shows a model choosing its own tools; its choices vary.
 Agentic commerce helps a buyer find and purchase a product. Returns create a different trust boundary: the buyer's
 agent can describe a problem, but the merchant controls whether money moves. TradeOS puts that boundary in code. The
 model interprets language; it does not set refund amounts, decide eligibility or approve a payment. PayPal's capture
-and refund responses provide the monetary source of truth. This is not a claim to be first or unique.
+and refund responses provide the monetary source of truth.
 
 ## Tools actually used
 

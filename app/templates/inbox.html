@@ -94,8 +94,7 @@
   <form method="post" action="/demo/fill-inbox" class="js-busy fill-form">
     <button class="btn primary">Fill the inbox with demo requests</button>
     <span class="small muted">Two customer requests and three from a scripted AI agent: five
-      {{ 'real PayPal Sandbox orders' if paypal_mode == 'sandbox' else 'orders on the PayPal mock (IDs are fake)' }} run
-      through the real loop, shown step by step. Nothing is refunded until a person approves.</span>
+      {{ 'real PayPal Sandbox orders' if paypal_mode == 'sandbox' else 'orders on the PayPal mock (IDs are fake)' }} flow through the returns workflow. Buyer-agent requests require merchant approval.</span>
   </form>
   <p class="small muted">Or one at a time:</p>
   {% endif %}

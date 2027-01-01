@@ -441,3 +441,38 @@ var SAFETY_STATUS = "NEEDS_HUMAN_SAFETY_REVIEW";
     if (table) table.hidden = true;
   }).catch(function () { /* keep the server-rendered table */ });
 })();
+
+// Native disclosures stay keyboard-accessible, and links to an evidence panel reveal its content.
+(function () {
+  var narrow = window.matchMedia("(max-width: 640px)");
+  function adapt(e) {
+    document.querySelectorAll("details[data-collapse-mobile]").forEach(function (d) {
+      d.open = !e.matches;
+    });
+  }
+  adapt(narrow);
+  if (narrow.addEventListener) narrow.addEventListener("change", adapt);
+  var narrowRail = window.matchMedia("(max-width: 800px)");
+  function adaptRail(e) {
+    document.querySelectorAll("details[data-collapse-rail]").forEach(function (d) {
+      d.open = !e.matches;
+    });
+  }
+  adaptRail(narrowRail);
+  if (narrowRail.addEventListener) narrowRail.addEventListener("change", adaptRail);
+  function reveal(hash) {
+    if (!hash || hash === "#") return;
+    var target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    var detail = target.closest("details");
+    while (detail) {
+      detail.open = true;
+      detail = detail.parentElement.closest("details");
+    }
+  }
+  reveal(location.hash);
+  window.addEventListener("hashchange", function () { reveal(location.hash); });
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener("click", function () { reveal(a.getAttribute("href")); });
+  });
+})();

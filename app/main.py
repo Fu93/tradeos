@@ -179,13 +179,15 @@ def create_app(settings: Settings | None = None, paypal=None, extractor: IntentE
     def api_docs() -> HTMLResponse:
         # Swagger UI is vendored under /static/swagger (no CDN) and started by an external script, so the strict
         # Content-Security-Policy (script-src 'self') stays exactly as it is.
+        mode_label = {"mock": "PayPal MOCK · No real money", "sandbox": "PayPal Sandbox · No real money",
+                      "live": "PayPal LIVE · Real money", "unconfigured": "PayPal not configured"}.get(
+                          wf.paypal_mode, "PayPal mode unknown")
         return HTMLResponse(
             '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" '
             'content="width=device-width, initial-scale=1"><title>API · TradeOS</title>'
             '<link rel="stylesheet" href="/static/style.css">'
             '<link rel="stylesheet" href="/static/swagger/swagger-ui.css"></head><body>'
-            '<div class="demo-ribbon" role="status"><strong>HACKATHON DEMO</strong><span>PayPal Sandbox</span>'
-            '<span>No real money</span></div>'
+            f'<div class="demo-ribbon" role="status"><strong>HACKATHON DEMO</strong><span>{mode_label}</span></div>'
             '<header class="topbar"><div class="brand"><span class="logo">TradeOS</span>'
             '<span class="tagline">Returns, policy checks and merchant approval</span></div>'
             '<nav class="mainnav" aria-label="Pages"><a href="/inbox">Inbox</a><a href="/">Cases</a>'
@@ -212,7 +214,10 @@ def create_app(settings: Settings | None = None, paypal=None, extractor: IntentE
             if current is None:
                 current = next(iter(db.list_cases(scenario="A", statuses=showcase, limit=1)), None)
             if current is None:
-                current = next(iter(db.list_cases(exclude_status="NEW", limit=1)), case_tabs[0])
+                current = next(iter(db.list_cases(exclude_status="NEW", limit=1)), None)
+            if current is None:
+                # A fresh demo leads with the eligible return, not the deliberately expired case.
+                current = next(iter(db.list_cases(scenario="A", statuses=("NEW",), limit=1)), case_tabs[0])
         if current and not current.get("archived_at") and current not in case_tabs:
             case_tabs = [current, *case_tabs[:13]]
         if current and current.get("archived_at") and not flash:

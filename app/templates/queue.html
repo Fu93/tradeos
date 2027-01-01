@@ -7,7 +7,7 @@
     <p class="muted">Routing for customer messages in six languages, computed by the policy engine.</p>
   </div>
 </section>
-<div class="demo-banner" role="note">{{ q.badge }} — {{ q["items"]|length }} seeded examples with canned messages and AI readings. Routing is computed live. Read-only: no PayPal call, order or approval happens here. Run Case A on the <a href="/">Cases</a> page for the full flow.</div>
+<div class="demo-banner" role="note">{{ q.badge }} — {{ q["items"]|length }} sample requests with preset intent labels; the policy engine computes routing live. Read-only preview. Run Case A on the <a href="/">Cases</a> page for the full workflow.</div>
 <div class="qsummary" aria-label="Routing summary">
   {% for label, n, cls in q.counts %}<span class="chip {{ cls }}">{{ n }} · {{ label }}</span>{% endfor %}
 </div>
@@ -17,7 +17,7 @@
     <div class="qhead"><strong>{{ c.lang }}</strong><span class="demo-badge">{{ c.badge }}</span></div>
     <div class="muted small">{{ c.customer }} · {{ c.product }} · bought {{ c.days_ago }} days ago</div>
     <div class="qmsg" lang="{{ c.lang_code }}">{{ c.message }}</div>
-    <div class="small"><span class="muted">AI reading (canned):</span> {{ c.summary_en }}
+    <div class="small"><span class="muted">Example AI reading:</span> {{ c.summary_en }}
       {% if c.intent %}<br><code>{{ c.intent.intent }} / {{ c.intent.reason }} / {{ c.intent.requested_action }}</code>{% else %}<br><code>unreadable</code>{% endif %}</div>
     <div class="qroute {{ c.css }}"><span class="chip {{ c.css }}">{{ c.outcome_label }}</span><div class="small">{{ c.route }}</div></div>
     {% if c.checks %}
