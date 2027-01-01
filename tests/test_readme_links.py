@@ -17,16 +17,14 @@ def test_relative_links_resolve(path):
 
 
 def test_overview_sections_present():
-    for h in ("## At a glance", "### Architecture", "### Message extraction", "### Built during the hackathon",
-              "### Documentation index"):
+    for h in ("## Architecture", "## Message extraction", "## Run locally", "## Documentation"):
         assert h in README, h
     assert "```mermaid" in README and "Refund API" in README.split("```mermaid")[1].split("```")[0]
 
 
-def test_every_doc_is_indexed():
-    idx = README.split("### Documentation index")[1].split("\n## ")[0]
-    for name in ("safety-gate.md", "partial-refunds.md", "disputes-readonly.md", "sandbox-verification.md",
-                 "impact-proof.md", "demo-video-script.md"):
+def test_documentation_index_lists_core_docs():
+    idx = README.split("## Documentation")[1]
+    for name in ("ENGINEERING_DECISIONS.md", "safety-gate.md", "agent-gateway.md", "REFERENCE.md"):
         assert f"docs/{name}" in idx, name
 
 

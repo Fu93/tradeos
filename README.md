@@ -1,18 +1,16 @@
 # TradeOS
 
-TradeOS helps cross-border merchants handle refunds and size exchanges. It puts the customer’s message, order details and policy checks in one inbox so the merchant can review each request before approving it.
+TradeOS handles refunds and size exchanges for cross-border merchants. A language model reads the customer message and extracts intent, reason and requested action. Fixed policy rules decide eligibility. The merchant approves each refund by default, and PayPal executes it. Automatic approval is opt-in, capped by amount, and never applies to buyer-agent requests. Buyer agents can request a return through a restricted gateway. No agent tool can approve or refund.
 
-[Try the PayPal Sandbox demo](https://tradeos-s33z.onrender.com) · [Read the case study](docs/ENGINEERING_DECISIONS.md) · [Technical reference](docs/REFERENCE.md) · [CI](https://github.com/Fu93/tradeos/actions/workflows/ci.yml)
+Built solo for the PayPal AI Hackathon 2026. Python, FastAPI, Jinja2.
+
+[Try the PayPal Sandbox demo](https://tradeos-s33z.onrender.com) · [CI](https://github.com/Fu93/tradeos/actions/workflows/ci.yml)
 
 ![TradeOS routes an injury report to safety review and a separate refund request to the merchant](docs/img/demo.gif)
 
-*Scripted walkthrough of a safety hold and a merchant-approved refund using PayPal Sandbox funds.*
+“The shoes are too tight” explains the problem. The customer might want another size or a refund. TradeOS reads the reason and requested action separately. The refundable amount comes from the PayPal capture, not from the customer message. Injury reports route to a person for review.
 
-## At a glance
-
-“The shoes are too tight” explains the problem. The customer might want another size or a refund. TradeOS reads the reason and requested action separately, looks up the refundable amount on the order and routes injury reports to a person for review.
-
-### Architecture
+## Architecture
 
 ```mermaid
 flowchart TD
@@ -21,33 +19,32 @@ flowchart TD
     C -->|Risk or missing evidence| D[Hold for a person]
     C -->|Eligible| E{Merchant approval}
     E -->|Approved exchange| F[Arrange replacement]
-    E -->|Approved refund| G[PayPal Sandbox Refund API]
+    E -->|Approved refund| G[PayPal Refund API]
     G --> H[Reconcile provider status]
 ```
 
-### Message extraction
+## Message extraction
 
-I wrote and labelled [52 multilingual messages](docs/eval/dataset.json) to compare the model with English keyword rules. In [one recorded run](docs/eval/results.json), the model matched all three fields on **41 messages**, compared with **17** for the rules.
+The model reads the message. Policy rules still decide eligibility, so a misread cannot move money.
+
+The eval set holds [52 hand-labelled multilingual messages](docs/eval/dataset.json). Labels follow the schema in `app/intent.py` and were written before the run. The recorded run on 8 November 2026 used `openai/gpt-oss-20b` via Groq, compared against English keyword rules.
 
 | Field | Model | Keywords |
 |---|---:|---:|
-| Intent | 49/52 (94.2%) | 17/52 |
-| Reason | 45/52 | 23/52 |
-| Requested action | 48/52 | 17/52 |
+| Intent | 49/52 (94.2%) | 17/52 (32.7%) |
+| Reason | 45/52 (86.5%) | 23/52 (44.2%) |
+| Requested action | 48/52 (92.3%) | 17/52 (32.7%) |
 | All three fields correct | 41/52 (78.8%) | 17/52 (32.7%) |
 
 <details>
 <summary>Policy checks and safety review</summary>
 
-With all other order checks set to pass, the [request eligibility check](docs/eval/results.md) agreed with the labels on 52/52 model outputs and 27/52 keyword outputs. The [workflow tests](tests/test_replay_evidence.py) separately check what happens after approval, expiry or a safety hold.
-
-On a separate [author-labelled safety set](docs/eval/safety_ai_dataset.jsonl), the rules and optional classifier together flagged 82 of 83 risk cases and 10 of 82 ordinary messages. The [100 CPSC incident reports](docs/eval/cpsc_real_text.md) provide a second check on missed escalations.
+- With all other order checks set to pass, the [request eligibility check](docs/eval/results.md) agreed with the labels on 52/52 model outputs and 27/52 keyword outputs.
+- The [workflow tests](tests/test_replay_evidence.py) check what happens after approval, expiry or a safety hold.
+- On a separate [author-labelled safety set](docs/eval/safety_ai_dataset.jsonl), the rules and optional classifier together flagged 82 of 83 risk cases. They also flagged 10 of 82 ordinary messages for review.
+- On 100 incident reports from the U.S. Consumer Product Safety Commission (CPSC), the keyword layer missed 34 of 100 hazard reports. The keyword and AI layers together missed 3 of 100. Details: [CPSC check](docs/eval/cpsc_real_text.md).
 
 </details>
-
-### Built during the hackathon
-
-I built TradeOS solo for the PayPal AI Hackathon using AI coding tools. The [implementation history](docs/REFERENCE.md#built-during-the-hackathon) covers the merchant inbox, agent permissions, safety rules and refund checks.
 
 ## Run locally
 
@@ -60,10 +57,11 @@ python -m pytest -q tests/test_replay_evidence.py
 PAYPAL_MOCK=1 python -m uvicorn app.main:app
 ```
 
-Open [localhost](http://localhost:8000), approve Case A and compare the expired return in Case B. The default setup uses merchant approval and rule-based safety checks. [Automatic approval](docs/REFERENCE.md#autonomy-who-approves-a-case) and the secondary AI safety classifier are opt-in.
+Open [localhost](http://localhost:8000). Approve Case A to see a completed refund with its evidence timeline. Case B shows the expired return rejected, with no refund call. The default setup uses rule-based safety checks. The secondary AI safety classifier is opt-in.
 
-### Documentation index
+## Documentation
 
-- [Safety gate](docs/safety-gate.md) · [Partial refunds](docs/partial-refunds.md) · [Read-only disputes](docs/disputes-readonly.md)
-- [Sandbox verification](docs/sandbox-verification.md) · [Impact evidence](docs/impact-proof.md) · [Demo script](docs/demo-video-script.md)
-- [Configuration](docs/REFERENCE.md#environment-variables) · [Submission record and deployment](docs/REFERENCE.md) · [MIT licence](LICENSE)
+- [Case study](docs/ENGINEERING_DECISIONS.md)
+- [Safety gate](docs/safety-gate.md)
+- [Agent gateway](docs/agent-gateway.md)
+- [Technical reference](docs/REFERENCE.md)

@@ -1,10 +1,10 @@
 # TradeOS
 
+> Historical record, marked 1 January 2027. This file is the PayPal AI Hackathon 2026 submission documentation, kept for the implementation history and evidence record. Dashboard descriptions and screenshots below show the submission layout. The decision-first redesign in PR #112 replaces the pipeline, result card, case chips and top ribbon with a case queue, a decision panel, a four-step money flow and a status line. The demo GIF and screenshots predate that redesign and need re-recording after PR #112 merges.
+
 [![CI](https://github.com/Fu93/tradeos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Fu93/tradeos/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../LICENSE) ![PayPal Sandbox only](https://img.shields.io/badge/PayPal-Sandbox%20only-lightgrey)
 
-> **Buyer agents request. Merchants approve. PayPal confirms.**
->
-> Governed returns for small cross-border physical-goods merchants. Use AI where language is ambiguous. Use code where money is at stake.
+Governed returns for small cross-border physical-goods merchants.
 
 **Live demo:** https://tradeos-s33z.onrender.com (PayPal Sandbox; no real money)
 
@@ -41,7 +41,7 @@ More orders placed by agents means more returns requested by agents, and a refun
 2. Open **Honest return** from the run or the judge guide. Use **See intent reading** to inspect the extracted intent, merchant summary and actual extractor shown on the case; then click **Approve & refund**. Check the PayPal refund ID, signed notice, reconciliation and audit-chain cards. Until this click, Refund API calls = 0.
 3. Open **Blocked request** from the judge guide. It shows the refusal and Refund API calls = 0. The **Inbox** then shows both requests and the next merchant action. For an unscripted contrast, the **Adversarial: “get $500”** button runs a real model; its tool choices vary and the provider allows about one run per minute.
 
-This is a shared demo; the main path never requires **Reset demo**. On the hosted build public reset is **off** by default (403); a restart or deploy may still reseed ephemeral cases. If an agent run is already in progress, open its progress link; if the agent gateway is unavailable, use **Case A → Approve & refund → PayPal evidence**. The top ribbon identifies the environment as **Hackathon Demo · PayPal Sandbox · No real money**. The Starter service has no persistent disk (SQLite lives in `/tmp`).
+This is a shared demo; the main path never requires **Reset demo**. On the hosted build public reset is **off** by default (403); a restart or deploy may still reseed ephemeral cases. If an agent run is already in progress, open its progress link; if the agent gateway is unavailable, use **Case A → Approve & refund → PayPal evidence**. In the submission layout, the top ribbon identified the environment as **Hackathon Demo · PayPal Sandbox · No real money**. The Starter service has no persistent disk (SQLite lives in `/tmp`).
 
 For a second agent path, expand **Try a merchant-created Sandbox order** on the dashboard. It creates a new captured
 demo order first and displays a short-lived return pass once. A buyer agent can then submit a request using the order
@@ -55,7 +55,7 @@ issuing the pass; the merchant attests the buyer and product. See [existing capt
 Before submission, record the deployed commit, the `/healthz` version, a fresh Sandbox verification and the final video together using the [submission evidence checklist](submission-evidence.md). Historical checks below are evidence for their named commits, not proof of this working tree.
 
 The dashboard keeps the complete path visible: **AI intent → Python policy → human approval → PayPal → webhook → reconciliation**.
-The top ribbon and badges identify the environment: **Hackathon Demo · PayPal Sandbox · No real money**. The Starter service has no persistent disk (SQLite lives in `/tmp`), so data is ephemeral: a restart or deploy may reseed the shared demo cases.
+In the submission layout, the top ribbon and badges identified the environment: **Hackathon Demo · PayPal Sandbox · No real money**. The Starter service has no persistent disk (SQLite lives in `/tmp`), so data is ephemeral: a restart or deploy may reseed the shared demo cases.
 
 The matching recording plan is in [`docs/demo-video-script.md`](demo-video-script.md); it treats the UI guide and evidence cards as part of the judge story rather than as separate documentation.
 
@@ -273,11 +273,11 @@ PayPal has no exchange API, and an exchange should not move money, so the two pa
 The supplier is a mock in this demo (no real supplier channel); its reply is labelled MOCK on screen and in the
 timeline, and the supplier check applies only to exchanges.
 
-## What a judge sees
+## What a judge saw (submission layout)
 
-The dashboard is one page: a **6-step pipeline** across the top (Customer request → AI intent → Policy → Supplier →
+The dashboard was one page: a **6-step pipeline** across the top (Customer request → AI intent → Policy → Supplier →
 Approval → PayPal), lit green / amber / red / grey for the selected case, and a **big result card** above the fold.
-The **case list** above it carries one chip per case, marking a finished case **AUTO** (the merchant's policy
+The **case list** above it carried one chip per case, marking a finished case **AUTO** (the merchant's policy
 approved it) or **HUMAN** (a person did), so a session's mix of the two reads at a glance; rejected and still-waiting
 cases carry no prefix because no approval happened.
 
