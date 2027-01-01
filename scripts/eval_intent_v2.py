@@ -234,18 +234,19 @@ def provider_call(client: httpx.Client, base: str, key: str, model: str, prompt:
         "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": message}],
     })
     latency = round(time.monotonic() - t0, 4)
+    rate_limits = {k: v for k, v in response.headers.items() if k.startswith("x-ratelimit-")}
     if response.status_code != 200:
         return {"error": f"HTTP {response.status_code}", "latency_s": latency,
-                "retry_after": response.headers.get("retry-after")}
+                "retry_after": response.headers.get("retry-after"), "rate_limits": rate_limits}
     data = response.json()
     choice = data["choices"][0]
     core, _ = parse_llm_output(choice["message"].get("content") or "")
     if core is None:
         return {"prediction": {"intent": "UNKNOWN", "reason": "UNKNOWN", "requested_action": "UNKNOWN"},
                 "schema_failure": True, "latency_s": latency, "usage": data.get("usage") or {},
-                "finish_reason": choice.get("finish_reason")}
+                "finish_reason": choice.get("finish_reason"), "rate_limits": rate_limits}
     return {"prediction": core.model_dump(), "schema_failure": False, "latency_s": latency, "usage": data.get("usage") or {},
-            "finish_reason": choice.get("finish_reason")}
+            "finish_reason": choice.get("finish_reason"), "rate_limits": rate_limits}
 
 
 def write(path: Path, data: dict) -> None:
@@ -262,7 +263,10 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--delay", type=float, default=6.5, help="Minimum interval between provider calls")
     ap.add_argument("--max-requests", type=int, default=240, help="Maximum new provider calls in this invocation")
+    ap.add_argument("--reserve-requests", type=int, default=15, help="Leave remaining provider request quota for the hosted app")
     args = ap.parse_args()
+    if args.reserve_requests < 0:
+        ap.error("reserve-requests must be non-negative")
     if args.delay < 0 or args.max_requests < 1 or args.max_requests > 240:
         ap.error("invalid request cap or interval")
     rows, dataset_hash = dataset(args.split)
@@ -314,6 +318,11 @@ def main() -> None:
             if len(results) % 10 == 0:
                 print(f"{args.profile} {args.split} scored {len(results)}/{len(rows)}", flush=True)
             if model:
+                rem = result.get("rate_limits", {}).get("x-ratelimit-remaining-requests")
+                if rem is not None and rem.isdigit() and int(rem) <= args.reserve_requests:
+                    data["stop_reason"] = "Request quota reserve reached"
+                    print(f"Stopped with {rem} requests remaining to protect hosted demo", flush=True)
+                    break
                 time.sleep(max(0, args.delay - (time.monotonic() - t0)))
     data["metrics"] = score(rows, results)
     data["completed"] = len(results) == len(rows)
