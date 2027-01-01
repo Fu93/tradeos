@@ -442,6 +442,9 @@ Startup refuses inconsistent settings. Mount the persistent disk on the hosting 
 | `TRADEOS_RESET_COOLDOWN_PER_IP_S`, `TRADEOS_RESET_COOLDOWN_GLOBAL_S` | no | `60`, `15` | cooldown between two "Reset demo" clicks (per IP / whole app) |
 | `TRADEOS_DISPUTES_SYNC_INTERVAL_S`, `TRADEOS_DISPUTES_REFRESH_INTERVAL_S` | no | `20`, `10` | minimum seconds between two read-only dispute fetches (whole app / same dispute) |
 | `REFUND_FAILURE_MOCK_CODE` | no | `REFUND_FAILED_INSUFFICIENT_FUNDS` | PayPal negative-testing code for the failure demo |
+| `TRADEOS_TRUSTED_PROXY_HOPS` | no | `1` | trusted proxy hops for client-address rate limiting |
+| `TRADEOS_WEBHOOK_MAX_AGE_S` | no | `600` | webhook replay window, seconds |
+| `TRADEOS_WEBHOOK_MAX_FUTURE_SKEW_S` | no | `120` | allowed future clock skew for webhooks, seconds |
 | `AUTO_ENABLED` | no | `0` | `1` = the merchant's own policy may approve a policy-eligible refund without a person |
 | `AUTO_REFUND_MAX_AMOUNT` | no | `50.00` | the limit above which a refund always goes to a person |
 | `AUTO_EXCHANGE_ENABLED` | no | `0` | `1` = the merchant's own policy may approve a size exchange too (no money moves); needs `AUTO_ENABLED` |
