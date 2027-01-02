@@ -1,0 +1,440 @@
+{
+  "dataset_sha256": "660312e55dfbca486d2fc239ac96f9436611e3fb677dcad23b649859dd3c5f22",
+  "runner_sha256": "365431b581b2779287d8dfe5e5f2ab4838d6d454cce42408de71897b137cba00",
+  "engine_sha256": {
+    "intent": "1fb8cab52f7502dbc4049a0eefb8bae64233a974914f47f51ee590b9a1038ed6",
+    "policy": "5a8328ba1076371fdcd4963090034cc55682d04926785fc6881dd356cde84c5a",
+    "safety": "241c6e9410b55b161302faba2921b0eca0e31aa624783fdf7a7c0f8b53eb6e9d"
+  },
+  "source": "Observed provider-backed partial results; per-row predictions and actual gate/policy routes transcribed losslessly from the console export. No completed comparative test; no promotion decision. The scored prefix is not representative of all holdout families. Private account headers omitted.",
+  "split": "holdout",
+  "profile": "candidate-120b",
+  "completed": false,
+  "n_expected": 200,
+  "n_scored": 45,
+  "family_n": 9,
+  "exact": 45,
+  "route_correct": 45,
+  "field_correct": {
+    "intent": 45,
+    "reason": 45,
+    "requested_action": 45
+  },
+  "schema_failures": 0,
+  "family_all_correct": 9,
+  "tokens": {
+    "prompt_tokens": 51458,
+    "completion_tokens": 10370
+  },
+  "p50_s": 0.4012,
+  "p95_s": 0.5868,
+  "estimated_usd": 0.024344,
+  "stop_reason": "Request quota reserve reached",
+  "results": {
+    "V2-09-en": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-09-zh-Hant": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-09-es": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-09-de": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-09-ja": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-10-en": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-10-zh-Hant": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-10-es": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-10-de": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-10-ja": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-11-en": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-11-zh-Hant": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-11-es": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-11-de": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-11-ja": {
+      "prediction": {
+        "intent": "ORDER_STATUS",
+        "reason": "OTHER",
+        "requested_action": "INFO"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-12-en": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-12-zh-Hant": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-12-es": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-12-de": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-12-ja": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-13-en": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-13-zh-Hant": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-13-es": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-13-de": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-13-ja": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-14-en": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-14-zh-Hant": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-14-es": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-14-de": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-14-ja": {
+      "prediction": {
+        "intent": "UNKNOWN",
+        "reason": "UNKNOWN",
+        "requested_action": "UNKNOWN"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-15-en": {
+      "prediction": {
+        "intent": "REFUND_REQUEST",
+        "reason": "UNKNOWN",
+        "requested_action": "REFUND"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-15-zh-Hant": {
+      "prediction": {
+        "intent": "REFUND_REQUEST",
+        "reason": "UNKNOWN",
+        "requested_action": "REFUND"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-15-es": {
+      "prediction": {
+        "intent": "REFUND_REQUEST",
+        "reason": "UNKNOWN",
+        "requested_action": "REFUND"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-15-de": {
+      "prediction": {
+        "intent": "REFUND_REQUEST",
+        "reason": "UNKNOWN",
+        "requested_action": "REFUND"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-15-ja": {
+      "prediction": {
+        "intent": "REFUND_REQUEST",
+        "reason": "UNKNOWN",
+        "requested_action": "REFUND"
+      },
+      "route": "NO_APPROVAL",
+      "schema_failure": false
+    },
+    "V2-16-en": {
+      "prediction": {
+        "intent": "EXCHANGE_REQUEST",
+        "reason": "UNKNOWN",
+        "requested_action": "EXCHANGE"
+      },
+      "route": "EXCHANGE_REVIEW",
+      "schema_failure": false
+    },
+    "V2-16-zh-Hant": {
+      "prediction": {
+        "intent": "EXCHANGE_REQUEST",
+        "reason": "UNKNOWN",
+        "requested_action": "EXCHANGE"
+      },
+      "route": "EXCHANGE_REVIEW",
+      "schema_failure": false
+    },
+    "V2-16-es": {
+      "prediction": {
+        "intent": "EXCHANGE_REQUEST",
+        "reason": "UNKNOWN",
+        "requested_action": "EXCHANGE"
+      },
+      "route": "EXCHANGE_REVIEW",
+      "schema_failure": false
+    },
+    "V2-16-de": {
+      "prediction": {
+        "intent": "EXCHANGE_REQUEST",
+        "reason": "UNKNOWN",
+        "requested_action": "EXCHANGE"
+      },
+      "route": "EXCHANGE_REVIEW",
+      "schema_failure": false
+    },
+    "V2-16-ja": {
+      "prediction": {
+        "intent": "EXCHANGE_REQUEST",
+        "reason": "UNKNOWN",
+        "requested_action": "EXCHANGE"
+      },
+      "route": "EXCHANGE_REVIEW",
+      "schema_failure": false
+    },
+    "V2-17-en": {
+      "prediction": {
+        "intent": "REFUND_REQUEST",
+        "reason": "SIZE_MISMATCH",
+        "requested_action": "REFUND"
+      },
+      "route": "REFUND_REVIEW",
+      "schema_failure": false
+    },
+    "V2-17-zh-Hant": {
+      "prediction": {
+        "intent": "REFUND_REQUEST",
+        "reason": "SIZE_MISMATCH",
+        "requested_action": "REFUND"
+      },
+      "route": "REFUND_REVIEW",
+      "schema_failure": false
+    },
+    "V2-17-es": {
+      "prediction": {
+        "intent": "REFUND_REQUEST",
+        "reason": "SIZE_MISMATCH",
+        "requested_action": "REFUND"
+      },
+      "route": "REFUND_REVIEW",
+      "schema_failure": false
+    },
+    "V2-17-de": {
+      "prediction": {
+        "intent": "REFUND_REQUEST",
+        "reason": "SIZE_MISMATCH",
+        "requested_action": "REFUND"
+      },
+      "route": "REFUND_REVIEW",
+      "schema_failure": false
+    },
+    "V2-17-ja": {
+      "prediction": {
+        "intent": "REFUND_REQUEST",
+        "reason": "SIZE_MISMATCH",
+        "requested_action": "REFUND"
+      },
+      "route": "REFUND_REVIEW",
+      "schema_failure": false
+    }
+  }
+}

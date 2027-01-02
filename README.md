@@ -31,6 +31,19 @@ flowchart TD
 
 Structured intent informs the policy engine. Payment facts, eligibility checks and the configured approval policy govern refund execution.
 
+The [expanded evaluation](docs/eval/intent-v2/README.md) uses 240 synthetic messages across English, Traditional Chinese, Spanish, German and Japanese, with a frozen 200-message holdout of 40 semantic families. Three-field exact match requires intent, reason and requested action all to be correct.
+
+| Holdout comparator | All three fields correct | Correct policy/safety route |
+|---|---:|---:|
+| Keyword rules | 53/200 (26.5%) | 114/200 (57.0%) |
+| GPT-6 Luna | 197/200 (98.5%) | 189/200 (94.5%) |
+| GPT-6.1 Terra | 200/200 (100%) | 190/200 (95.0%) |
+
+Luna and Terra used the same candidate prompt and frozen policy and safety rules. The [comparison report](docs/eval/intent-v2/openai-comparison.md) includes per-case output, latency, cost and an independent safety-patch replay. The hosted Sandbox uses GPT-OSS 20B via Groq; the expanded OpenAI results are experimental, separate from the deployed model.
+
+<details>
+<summary>Original 52-message model benchmark</summary>
+
 The [evaluation set](docs/eval/dataset.json) contains 52 authored, hand-labelled multilingual messages. The labels were frozen before the 8 November 2026 run, which compared `openai/gpt-oss-20b` via Groq with English keyword rules.
 
 | Field | Model | Keywords |
@@ -39,6 +52,8 @@ The [evaluation set](docs/eval/dataset.json) contains 52 authored, hand-labelled
 | Reason | 45/52 (86.5%) | 23/52 (44.2%) |
 | Requested action | 48/52 (92.3%) | 17/52 (32.7%) |
 | All three fields correct | 41/52 (78.8%) | 17/52 (32.7%) |
+
+</details>
 
 <details>
 <summary>Policy checks and safety review</summary>
