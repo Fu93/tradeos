@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 
 SAFETY_STATUS = "NEEDS_HUMAN_SAFETY_REVIEW"
 SAFETY_LABEL = "Needs human safety review"
-SAFETY_RULE_VERSION = "safety-gate/3.4.0-main"
+SAFETY_RULE_VERSION = "safety-gate/3.4.1-main"
 
 GATED_CLASSES = ("MAINS_HEATING", "MAINS_ELECTRIC", "GAS", "BATTERY_THERMAL")
 
@@ -123,6 +123,8 @@ _HARM: list[tuple[str, str, str]] = [
     ("ja", "smell", r"(?:焦げ臭|焦げくさ|異臭|変な臭|変なにお|変な匂い|プラスチックの臭|プラスチック臭|ゴム臭)"),
     ("ja", "injury", r"(?:怪我|ケガ|けが|負傷|出血|血が|血を|流血|病院|救急)"),
     ("ja", "cut", r"(?:切れて|切って(?:しま|怪我)|切り傷|切傷|切ってしま)"),
+    # Body-part-specific past-tense cut reports (e.g. 指を切った), not ordinary cutting of labels or packaging.
+    ("ja", "cut", r"(?:指先|指|手のひら|手|腕|足の指|足|脚|顔|唇|舌|頬|耳|皮膚)を(?:深く|少し|強く)?切(?:った|りました|られた|られました)"),
     ("ja", "allergy", r"(?:アレルギー|かぶれ|発疹|湿疹|腫れ|じんましん|蕁麻疹|かゆみ|痒み)"),
     ("ja", "choking", r"(?:誤飲|誤って飲|窒息|喉に詰|のどに詰|飲み込|小さな部品|小さい部品)"),
     ("ja", "danger", r"(?:危険|危ない|あぶない|有毒|毒性|安全でない|安全性に問題)"),
