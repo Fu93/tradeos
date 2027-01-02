@@ -422,7 +422,7 @@
   <!-- Try it yourself: multilingual free text -->
   <section class="block" id="try">
     <h2>Try it yourself <span class="muted small">— any language</span></h2>
-    <p class="muted small intake-hint" role="note">Each run creates a <strong>{{ 'new simulated PayPal order' if paypal_mode == 'mock' else ('new PayPal Sandbox demo order' if paypal_mode == 'sandbox' else 'demo order (check payment configuration)') }}</strong>. Order IDs in pasted messages remain message text.</p>
+    <p class="muted small intake-hint" role="note">Each run creates a <strong>{{ 'new simulated PayPal order' if paypal_mode == 'mock' else ('new PayPal Sandbox demo order' if paypal_mode == 'sandbox' else 'demo order (check payment configuration)') }}</strong>. Order IDs in pasted messages are not looked up.</p>
     <form method="post" action="/cases/free" class="js-busy free" id="free-form">
       <div class="chips" role="group" aria-label="Presets">
         {% for p in presets %}
@@ -556,7 +556,7 @@
         {% for r in agents.live %}{% if r.case %}<li>{{ r.label }}: <a href="/?case={{ r.case.id }}#live-run">{{ r.case.id }}</a> · <strong>{{ r.result }}</strong></li>{% endif %}{% endfor %}
       </ul>
     {% else %}
-      <p class="small muted">To run model-driven agent scenes locally, configure <code>LLM_API_KEY</code> with an OpenAI-compatible tool-calling model and use <code>scripts/llm_agent_demo.py</code>.</p>
+      <p class="small muted">Model-driven agent testing needs <code>LLM_API_KEY</code> and an OpenAI-compatible tool-calling model. Run <code>scripts/llm_agent_demo.py</code> locally.</p>
     {% endif %}
   </div>
   {% endif %}
