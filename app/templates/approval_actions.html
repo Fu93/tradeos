@@ -11,7 +11,7 @@
             <form method="post" action="/cases/{{ current.id }}/decline" class="js-busy"><button class="btn ghost">Decline</button></form>
           </div>
           {% if compact_decision %}
-  <p class="muted small">{{ "No refund is issued for an exchange." if current.decision == "EXCHANGE_ELIGIBLE" else "Refunds execute only after approval." }} Your decision is recorded in the audit trail.{% if agent %} This case needs a person because an AI agent asked for it.{% endif %}</p>
+  <p class="muted small">{{ "No refund is issued for an exchange." if current.decision == "EXCHANGE_ELIGIBLE" else "Refunds execute only after approval." }} Your decision is recorded in the audit trail.{% if agent %} Buyer-agent requests require merchant approval.{% endif %}</p>
 {% else %}
-  <p class="muted small">Nothing is refunded without an approval recorded on the audit chain. {% if agent %}This case needs a person because an AI agent asked for it: agent requests are never approved automatically.{% else %}This case needs a person: either autonomy is off, or it falls outside the merchant's limits.{% endif %}</p>
+  <p class="muted small">Approval is recorded in the audit trail. {% if agent %}Buyer-agent requests require merchant approval.{% else %}Review is required when automatic approval is off or the request exceeds the merchant's policy limits.{% endif %}</p>
 {% endif %}
