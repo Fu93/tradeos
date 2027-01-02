@@ -23,7 +23,7 @@
       {% if paypal_mode == "sandbox" %}
         <span class="status-item ok" title="{{ settings.paypal_base_url }}">PayPal: Sandbox (live API)</span>
       {% elif paypal_mode == "mock" %}
-        <span class="status-item bad">PayPal: MOCK · locally generated IDs</span>
+        <span class="status-item bad">PayPal: MOCK mode · locally generated IDs</span>
       {% else %}
         <span class="status-item bad">PayPal: not configured — set PAYPAL_CLIENT_ID / PAYPAL_CLIENT_SECRET</span>
       {% endif %}
