@@ -23,7 +23,7 @@
       {% if paypal_mode == "sandbox" %}
         <span class="status-item ok" title="{{ settings.paypal_base_url }}">PayPal: Sandbox (live API)</span>
       {% elif paypal_mode == "mock" %}
-        <span class="status-item bad">PayPal: MOCK mode — IDs are fake</span>
+        <span class="status-item bad">PayPal: MOCK mode · locally generated IDs</span>
       {% else %}
         <span class="status-item bad">PayPal: not configured — set PAYPAL_CLIENT_ID / PAYPAL_CLIENT_SECRET</span>
       {% endif %}
@@ -31,14 +31,14 @@
       <span class="status-item {{ 'ok' if settings.llm_configured else 'warn' }}">LLM: {{ 'Live' if settings.llm_configured else 'Fallback' }}</span>
       <span class="status-item {{ 'ok' if webhook_configured|default(false) else 'warn' }}">Webhook: {{ 'configured' if webhook_configured|default(false) else 'not configured' }}</span>
       {% if settings.db_path.startswith('/tmp') %}
-        <span class="status-item warn" title="SQLite lives in /tmp on this server and is wiped on restart or redeploy. Audit trails do not survive a deploy.">Persistence: ephemeral</span>
+        <span class="status-item warn" title="SQLite lives in /tmp on this server and is wiped on restart or redeploy. Audit trails do not survive a deploy.">Storage: temporary</span>
       {% endif %}
     </p>{% endblock %}
   </header>
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
   <footer class="footer">
     PayPal AI Hackathon · <a href="/api/docs">API</a>
-    {% if settings.db_path.startswith('/tmp') %}· <span class="muted">Demo data is ephemeral (wiped on restart or redeploy)</span>{% endif %}
+    {% if settings.db_path.startswith('/tmp') %}· <span class="muted">Demo cases reset on restart or redeploy</span>{% endif %}
   </footer>
   {% block scripts %}{% endblock %}
   <script src="/static/app.js"></script>

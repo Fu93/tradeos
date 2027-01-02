@@ -28,14 +28,14 @@
 <section class="controls workspace-heading">
   <div>
     <h1>Returns workspace</h1>
-    <p class="muted small">Autonomy {% if settings.auto_enabled %}<strong>ON</strong> — a policy-eligible refund up to ${{ settings.auto_refund_max_amount }} {{ settings.currency }} is approved by the merchant's own policy, with no human. Recorded on the audit chain as <code>approval_source: auto</code>.{% else %}<strong>OFF</strong>  · Human approval required.{% endif %}</p>
+    <p class="muted small">Autonomy {% if settings.auto_enabled %}<strong>ON</strong> — a policy-eligible refund up to ${{ settings.auto_refund_max_amount }} {{ settings.currency }} can be approved under the merchant's policy. The audit trail records each automatic approval.{% else %}<strong>OFF</strong>  · Human approval required.{% endif %}</p>
   </div>
   <div class="workspace-tools">
-    <a class="btn ghost small" href="#judge-guide">Judge guide</a>
+    <a class="btn ghost small" href="#judge-guide">Demo guide</a>
     <details class="demo-actions">
       <summary class="btn">Run demo</summary>
       <div class="buttons">
-    <a class="btn small mobile-judge-link" href="#judge-guide">Judge guide</a>
+    <a class="btn small mobile-judge-link" href="#judge-guide">Demo guide</a>
     <form method="post" action="/demo/run/A" class="js-busy"><button class="btn primary" title="{{ 'Simulate a PayPal order and capture' if paypal_mode == 'mock' else ('Test order and capture in PayPal Sandbox' if paypal_mode == 'sandbox' else 'Check the PayPal configuration') }}; then run the loop">▶ Run Case A — eligible return (refund)</button></form>
     <form method="post" action="/demo/run/B" class="js-busy"><button class="btn" title="Same return request, purchase seeded 45 days ago">▶ Run Case B — outside return window</button></form>
     <form method="post" action="/demo/run/M" class="js-busy"><button class="btn" title="{{ 'Simulated PayPal order' if paypal_mode == 'mock' else ('PayPal Sandbox test order' if paypal_mode == 'sandbox' else 'Check the PayPal configuration') }} with 4 line items (DEMO-DATA): 3 returned for a partial refund, 1 exchanged">▶ Run Case M — mixed order (3 returned, 1 exchanged)</button></form>
@@ -46,7 +46,7 @@
 
 {% if allow_public_reset %}
 <details class="small muted"><summary>Reset the shared demo (advanced)</summary>
-  <p>This archives every visitor's active cases. The judge path above does not need a reset.</p>
+  <p>This archives every visitor's active cases. Run the examples directly to explore the workflow.</p>
   <form method="post" action="/demo/reset" class="js-busy" data-confirm="Reset the shared demo? This clears every visitor's cases (including other judges')."><button class="btn ghost">Reset demo</button></form>
 </details>
 {% endif %}
@@ -118,7 +118,7 @@
         {% endif %}
         {% if current.purchase_date_seeded %}
           <div class="seeded">Purchase date {{ current.purchase_date_seeded }} — <strong>seeded demo data</strong>
-            (sandbox captures are always dated today; this merchant order record simulates an older purchase).</div>
+            (The demo order record represents an earlier purchase; capture dates come from PayPal.)</div>
         {% endif %}
         {% if current.status == "PENDING_APPROVAL" %}
           {% include "approval_actions.html" %}
@@ -229,7 +229,7 @@
   <details class="evidence-disclosure">
     <summary><span><strong>Payment evidence</strong><small>Order, capture and refund status</small></span>{% if current and current.capture_status == 'COMPLETED' %}<span class="chip ok">Captured</span>{% endif %}</summary>
   <section class="block" id="evidence">
-    <h2>PayPal evidence {% if paypal_mode == "mock" %}<span class="mock-tag">MOCK PayPal — not real Sandbox data</span>{% endif %}</h2>
+    <h2>PayPal evidence {% if paypal_mode == "mock" %}<span class="mock-tag">MOCK PayPal · local simulation</span>{% endif %}</h2>
     <p class="ev-caption">Refund status, provider-issued identifiers, webhook verification and reconciliation.</p>
     {% if current and evidence %}
     <section class="proves" id="paypal-proves" aria-label="PayPal proves">
@@ -386,9 +386,9 @@
       {% endif %}
       <dl class="kv">
         <dt>Detected language</dt><dd>{{ ai.assist.language ~ ' (' ~ ai.assist.language_code ~ ')' if ai.assist else 'unavailable' }}</dd>
-        <dt>Core intent <span class="muted small">(policy reads only this)</span></dt>
+        <dt>Core intent <span class="muted small">(used for policy checks)</span></dt>
         <dd><code>{{ ai.intent.intent }}</code> <code>{{ ai.intent.reason }}</code> <code>{{ ai.intent.requested_action }}</code></dd>
-        <dt>Extracted sizes <span class="muted small">(info only)</span></dt>
+        <dt>Extracted sizes <span class="muted small">(reference)</span></dt>
         <dd>{% if ai.assist and (ai.assist.current_size or ai.assist.requested_size) %}{{ ai.assist.current_size or '?' }} → {{ ai.assist.requested_size or '?' }}{% else %}{{ 'none' if ai.assist else 'unavailable' }}{% endif %}</dd>
         <dt>Merchant summary (EN)</dt><dd>{{ ai.assist.merchant_summary_en if ai.assist else 'unavailable' }}</dd>
         <dt>Extractor</dt><dd class="small">{{ ai.extractor }} — {{ ai.extract_note }}{% if not ai.assist %} {{ ai.assist_note }}{% endif %}</dd>
@@ -422,7 +422,7 @@
   <!-- Try it yourself: multilingual free text -->
   <section class="block" id="try">
     <h2>Try it yourself <span class="muted small">— any language</span></h2>
-    <p class="muted small intake-hint" role="note">Each run creates a <strong>{{ 'new simulated PayPal order' if paypal_mode == 'mock' else ('new PayPal Sandbox demo order' if paypal_mode == 'sandbox' else 'demo order (check payment configuration)') }}</strong>. Order IDs typed in the message are treated as request text, not looked up.</p>
+    <p class="muted small intake-hint" role="note">Each run creates a <strong>{{ 'new simulated PayPal order' if paypal_mode == 'mock' else ('new PayPal Sandbox demo order' if paypal_mode == 'sandbox' else 'demo order (check payment configuration)') }}</strong>. Order IDs in pasted messages are not looked up.</p>
     <form method="post" action="/cases/free" class="js-busy free" id="free-form">
       <div class="chips" role="group" aria-label="Presets">
         {% for p in presets %}
@@ -453,11 +453,11 @@
       <li><strong>Compare the refusal</strong><span>the injected request ends with zero Refund API calls</span></li>
       {% else %}
       <li><strong>Run Case A</strong><span>{{ 'simulate an eligible return' if paypal_mode == 'mock' else ('create an eligible Sandbox return' if paypal_mode == 'sandbox' else 'check the PayPal configuration first') }}</span></li>
-      <li><strong>You approve</strong><span>the Refund API is called only after your decision</span></li>
+      <li><strong>You approve</strong><span>review the request and confirm the refund</span></li>
       <li><strong>Check PayPal</strong><span>refund ID · signed notice · reconciliation</span></li>
       {% endif %}
     </ol>
-    <p class="sandbox-note" role="note"><strong>{{ 'PayPal MOCK: simulated IDs; no real money.' if paypal_mode == 'mock' else ('PayPal Sandbox: no real money moves.' if paypal_mode == 'sandbox' else 'Review the payment configuration.') }}</strong>{% if agents and agents.demo_orders %} The MCP scenes use a scripted client.{% endif %}{% if public_shared_ephemeral %} <strong>This public demo is shared</strong> with other visitors and uses an ephemeral database — a restart or deploy may reseed or clear cases. Prefer your own case links; the judge path does not need Reset.{% endif %}</p>
+    <p class="sandbox-note" role="note"><strong>{{ 'PayPal MOCK: simulated IDs; no real money.' if paypal_mode == 'mock' else ('PayPal Sandbox: no real money moves.' if paypal_mode == 'sandbox' else 'Review the payment configuration.') }}</strong>{% if agents and agents.demo_orders %} The MCP scenes use a scripted client.{% endif %}{% if public_shared_ephemeral %} <strong>This public demo is shared</strong> with other visitors and uses an ephemeral database — a restart or deploy may reseed or clear cases. Use your own case links for a consistent walkthrough.{% endif %}</p>
   </div>
   <div class="guide-links">
     {% if agents and agents.demo_orders %}
@@ -556,8 +556,7 @@
         {% for r in agents.live %}{% if r.case %}<li>{{ r.label }}: <a href="/?case={{ r.case.id }}#live-run">{{ r.case.id }}</a> · <strong>{{ r.result }}</strong></li>{% endif %}{% endfor %}
       </ul>
     {% else %}
-      <p class="small muted">Not available on this deployment: it needs <code>LLM_API_KEY</code> (any OpenAI-compatible
-        model with tool calling). <code>scripts/llm_agent_demo.py</code> runs the same agent from your own machine.</p>
+      <p class="small muted">Model-driven agent testing needs <code>LLM_API_KEY</code> and an OpenAI-compatible tool-calling model. Run <code>scripts/llm_agent_demo.py</code> locally.</p>
     {% endif %}
   </div>
   {% endif %}
@@ -589,9 +588,7 @@
         {% endfor %}
       </tbody>
     </table>
-    <p class="muted small">Assumptions (env): COST_HUMAN_MINUTES={{ settings.costs.human_minutes_per_case }},
-      COST_HOURLY_RATE_USD={{ settings.costs.human_hourly_rate_usd }}, COST_AI_API_USD={{ settings.costs.ai_api_cost_per_case_usd }},
-      COST_REVIEW_MINUTES={{ settings.costs.human_review_minutes }}. Not a measured saving.</p>
+    <p class="muted small">Illustrative cost assumptions: manual handling {{ settings.costs.human_minutes_per_case }} min, staff cost ${{ settings.costs.human_hourly_rate_usd }}/hour, AI cost ${{ settings.costs.ai_api_cost_per_case_usd }}/case, and review {{ settings.costs.human_review_minutes }} min.</p>
   </section>
 
   <section class="block evidence">
@@ -614,11 +611,11 @@
     </div>
     <h3>Exchange vs refund</h3>
     <table class="layers">
-      <thead><tr><th>Layer</th><th>Field</th><th>MVP value</th></tr></thead>
+      <thead><tr><th>Layer</th><th>Field</th><th>Workflow outcome</th></tr></thead>
       <tbody>
         <tr><td>Return for a refund</td><td><code>REFUND_REQUEST</code></td><td>Policy checks → merchant approval → PayPal refund.</td></tr>
         <tr><td>Size exchange (e.g. 42 → 43)</td><td><code>EXCHANGE_REQUEST</code></td><td>Supplier replacement <span class="chip mock">MOCK supplier</span> → human approval → <strong>Refund API NOT CALLED</strong></td></tr>
-        <tr><td>Exchange, out of stock</td><td><code>OUT_OF_STOCK</code></td><td>Needs a human: offer a refund? (never automatic)</td></tr>
+        <tr><td>Exchange, out of stock</td><td><code>OUT_OF_STOCK</code></td><td>Merchant review → decide whether to offer a refund</td></tr>
       </tbody>
     </table>
     <p class="note">{{ exchange_copy }}</p>

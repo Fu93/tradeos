@@ -106,7 +106,8 @@ def test_agent_case_shows_who_asked_and_the_real_reason_it_needs_a_person(site):
     assert re.search(r'class="agent-card".*Requested by <strong>Scripted MCP client \(demo\)</strong> for Maria',
                      page, re.S)
     assert "Name self-declared, not verified" in page  # in-process scenes carry no credential
-    assert "because an AI agent asked for it" in page and "either autonomy is off" not in page
+    assert "Buyer-agent requests require merchant approval." in page
+    assert "Review is required when automatic approval is off" not in page
     assert page.count('<span class="chip agent">AI agent</span>') >= 4  # three tabs + the card
     case_a = wf.db.latest_case("A")["id"]
     plain = client.get(f"/?case={case_a}").text

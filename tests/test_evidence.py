@@ -60,7 +60,7 @@ def test_log_is_in_call_order_and_summary_is_short(app_ctx):
     assert "1 duplicate ignored" in summary["Signed PayPal notice"]
     html = client.get(f"/?case={case_id}").text
     assert "PayPal evidence" in html and "Show details" in html and f"tradeos-refund-{case_id}" in html
-    assert "MOCK PayPal — not real Sandbox data" in html
+    assert "MOCK PayPal · local simulation" in html
     assert "Refund status, provider-issued identifiers, webhook verification and reconciliation." in html
     section = html[html.index('id="evidence"'):html.index('<!-- AI understanding -->')]
     for s in SECRETS:
